@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GameHub – Jeux gratuits dans le navigateur</title>
+  <meta name="description" content="GameHub : des jeux gratuits à jouer directement dans votre navigateur, sur ordinateur, tablette et mobile.">
+  <style>
+    :root {
+      --violet: #6d28d9;
+      --violet-clair: #8b5cf6;
+      --turquoise: #14b8a6;
+      --jaune: #facc15;
+      --fond: #0f0d1a;
+      --carte: #1c1830;
+      --texte: #f5f3ff;
+      --texte-doux: #c4b5fd;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--fond);
+      color: var(--texte);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { color: var(--turquoise); }
+    a:focus-visible, button:focus-visible {
+      outline: 3px solid var(--jaune);
+      outline-offset: 3px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      background: var(--carte);
+      border-bottom: 2px solid var(--violet);
+    }
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 800;
+      text-decoration: none;
+      color: var(--texte);
+    }
+    .logo span { color: var(--turquoise); }
+    main {
+      flex: 1;
+      max-width: 1000px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+    .accueil {
+      text-align: center;
+      padding: 3rem 1rem;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--violet), var(--turquoise));
+      margin-bottom: 2.5rem;
+    }
+    .accueil h1 {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      margin-bottom: 0.8rem;
+    }
+    .accueil p {
+      font-size: 1.15rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    h2 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .vide {
+      background: var(--carte);
+      border: 2px dashed var(--violet-clair);
+      border-radius: 16px;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+    }
+    .vide .icone { font-size: 3rem; display: block; margin-bottom: 0.5rem; }
+    .vide p { color: var(--texte-doux); font-size: 1.1rem; }
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 2.5rem;
+      list-style: none;
+    }
+    .categories li {
+      background: var(--carte);
+      border: 1px solid var(--violet-clair);
+      border-radius: 999px;
+      padding: 0.5rem 1.1rem;
+      font-weight: 600;
+    }
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      background: var(--carte);
+      color: var(--texte-doux);
+      font-size: 0.95rem;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .vide .icone { animation: flotte 3s ease-in-out infinite; }
+      @keyframes flotte {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="./">Game<span>Hub</span></a>
+  </header>
+
+  <main>
+    <section class="accueil">
+      <h1>Bienvenue sur GameHub 🎮</h1>
+      <p>Des jeux gratuits à jouer directement dans votre navigateur, sur ordinateur, tablette et téléphone.</p>
+    </section>
+
+    <section aria-labelledby="titre-jeux">
+      <h2 id="titre-jeux">Les jeux</h2>
+      <div class="vide">
+        <span class="icone" aria-hidden="true">🚀</span>
+        <p>Les premiers jeux arrivent bientôt !</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="titre-categories">
+      <h2 id="titre-categories" style="margin-top:2.5rem">Catégories</h2>
+      <ul class="categories">
+        <li>🧩 Réflexion</li>
+        <li>🏃 Action</li>
+        <li>🏎️ Course</li>
+        <li>⚽ Sport</li>
+        <li>🎲 Arcade</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>© GameHub — Site en construction</p>
+  </footer>
+</body>
+</html>
