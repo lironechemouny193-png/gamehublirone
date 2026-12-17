@@ -3,82 +3,499 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GameHub - Jeux gratuits</title>
+<title>Belote – GameHub</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#0f0d1a;color:#f5f3ff;line-height:1.5}
-header{display:flex;justify-content:space-between;align-items:center;padding:16px 5%;border-bottom:1px solid #2a2540}
-.logo{font-size:1.6rem;font-weight:800}
-.logo span{color:#14b8a6}
-main{width:90%;max-width:1100px;margin:20px auto}
-.hero{background:linear-gradient(120deg,#6d28d9,#14b8a6);border-radius:24px;padding:40px 20px;text-align:center}
-.hero h1{font-size:2.2rem}
-h2{margin:32px 0 16px;font-size:1.6rem}
-.carte{display:flex;align-items:center;gap:16px;width:100%;max-width:360px;background:#1c1830;border:2px solid #8b5cf6;border-radius:18px;padding:18px;color:#f5f3ff;font-size:1.1rem;cursor:pointer;text-align:left}
-.carte:hover,.carte:focus{background:#2a2148;outline:3px solid #facc15}
-.icone{font-size:3rem}
-.carte b{display:block;font-size:1.3rem}
-.carte small{color:#c4b5fd}
-#zone{display:none;margin-top:20px;background:#1c1830;border-radius:18px;padding:12px}
-.barre{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
-.barre button{background:#6d28d9;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-size:1rem;cursor:pointer}
-.barre button.fermer{background:#3f3a56}
-iframe{width:100%;height:75vh;border:none;border-radius:12px;background:#0b3d2e}
-footer{text-align:center;padding:24px;color:#c4b5fd;margin-top:40px;background:#1c1830}
+body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;background:#0f0d1a;color:#f5f3ff;padding:12px;min-height:100vh}
+a{color:#c4b5fd}
+.wrap{max-width:900px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+h1{font-size:1.4rem}
+.box{background:#1c1830;border-radius:16px;padding:16px;margin-bottom:12px}
+label{display:block;color:#c4b5fd;font-weight:600;margin:10px 0 6px}
+input{width:100%;padding:12px;border-radius:10px;border:2px solid #4c3d8f;background:#14112a;color:#fff;font-size:1rem}
+input:focus{outline:3px solid #facc15}
+.btn{display:inline-block;border:0;border-radius:12px;padding:12px 16px;font-size:1rem;font-weight:700;cursor:pointer;background:#6d28d9;color:#fff;margin:8px 6px 0 0;min-height:44px}
+.btn.alt{background:#14b8a6;color:#062b27}
+.btn.grey{background:#3b3561}
+.btn:focus-visible{outline:3px solid #facc15}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row input{flex:1;min-width:140px;text-transform:uppercase}
+.hide{display:none!important}
+#err{display:none;background:#7f1d1d;padding:10px;border-radius:10px;margin-bottom:10px}
+.note{color:#c4b5fd;font-size:.9rem;margin-top:8px}
+.code{font-size:2.4rem;letter-spacing:.3em;font-weight:800;color:#facc15;text-align:center;margin:8px 0}
+.places li{list-style:none;padding:8px;border-radius:8px;background:#14112a;margin:4px 0}
+.bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-weight:700;margin-bottom:8px}
+.table{display:grid;grid-template-columns:1fr 2fr 1fr;grid-template-rows:auto auto;gap:6px;background:#14532d;border-radius:18px;padding:10px}
+.seat{text-align:center;font-size:.9rem;padding:6px;border-radius:10px;align-self:center}
+.seat.turn{background:#facc15;color:#1c1830;font-weight:700}
+#s2{grid-column:2;grid-row:1}
+#s3{grid-column:1;grid-row:2}
+#s1{grid-column:3;grid-row:2}
+.center{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,auto);justify-items:center;align-items:center;min-height:220px}
+.card{width:52px;height:76px;border-radius:8px;background:#fff;color:#111;border:2px solid #ccc;font-weight:800;font-size:1.05rem;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.card.red{color:#dc2626}
+.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.hand .card{cursor:pointer;width:58px;height:84px}
+.hand .card.ok{border-color:#facc15;transform:translateY(-6px)}
+.hand .card:disabled{opacity:.45;cursor:default}
+.msg{text-align:center;margin:10px 0;min-height:1.4em;font-weight:600}
+.bidbox{text-align:center}
+@media (max-width:500px){.card{width:40px;height:60px;font-size:.9rem}.hand .card{width:44px;height:66px}}
+@media (prefers-reduced-motion:reduce){.hand .card.ok{transform:none}}
 </style>
 </head>
 <body>
+<div class="wrap">
+<div id="err" role="alert"></div>
+<script>window.onerror=function(m,s,l){var e=document.getElementById('err');if(e){e.textContent='Erreur : '+m+' (ligne '+l+'). Envoyez une capture de ce message.';e.style.display='block';}};</script>
 
-<header>
-  <div class="logo">Game<span>Hub</span> 🎮</div>
-</header>
+<div class="top"><a id="back" href="../">← Retour à GameHub</a><h1>🃏 Belote</h1></div>
 
-<main>
-  <section class="hero">
-    <h1>Bienvenue sur GameHub 🎮</h1>
-    <p>Des jeux gratuits à jouer directement dans votre navigateur.</p>
-  </section>
-
-  <h2>Les jeux</h2>
-
-  <button class="carte" onclick="ouvrirJeu()">
-    <span class="icone">🃏</span>
-    <span>
-      <b>Belote</b>
-      <small>Seul contre des robots ou en partie privée avec un code</small>
-    </span>
-  </button>
-
-  <div id="zone">
-    <div class="barre">
-      <strong>🃏 Belote</strong>
-      <div>
-        <button onclick="recommencer()">↻ Recommencer</button>
-        <button class="fermer" onclick="fermerJeu()">✕ Fermer</button>
-      </div>
-    </div>
-    <iframe id="cadre" title="Jeu de Belote" allow="clipboard-write"></iframe>
+<section id="lobby" class="box">
+  <label for="nameIn">Votre prénom ou pseudo</label>
+  <input id="nameIn" maxlength="16" placeholder="Ex. : Lirone" autocomplete="off">
+  <div>
+    <button class="btn" id="btnSolo" type="button">🤖 Jouer seul contre des robots</button>
+    <button class="btn alt" id="btnCreate" type="button">👥 Créer une partie privée</button>
   </div>
-</main>
+  <label for="codeIn">Rejoindre une partie avec un code</label>
+  <div class="row">
+    <input id="codeIn" maxlength="5" placeholder="ABCDE" autocomplete="off">
+    <button class="btn grey" id="btnJoin" type="button">Rejoindre</button>
+  </div>
+  <p class="note" id="lobbyMsg" role="status"></p>
+</section>
 
-<footer>© GameHub - Site en construction</footer>
+<section id="wait" class="box hide">
+  <p>Code de la partie :</p>
+  <div class="code" id="codeShow"></div>
+  <ul class="places" id="places"></ul>
+  <button class="btn alt" id="btnShare" type="button">📤 Partager le lien</button>
+  <button class="btn" id="btnStart" type="button">▶ Lancer la partie</button>
+  <p class="note" id="waitMsg" role="status"></p>
+</section>
+
+<section id="game" class="hide">
+  <div class="bar"><span id="sc"></span><span id="info"></span></div>
+  <div class="table">
+    <div class="seat" id="s2"></div>
+    <div class="seat" id="s3"></div>
+    <div class="center" id="center"></div>
+    <div class="seat" id="s1"></div>
+  </div>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <div class="bidbox" id="bidBox"></div>
+  <div class="hand" id="hand"></div>
+  <p class="note" style="text-align:center" id="me"></p>
+</section>
+
+<p class="note">Version simplifiée : sans annonces (tierce, carré…). Belote-Rebelote, capot et « dedans » sont comptés. Partie en 501 points.</p>
+</div>
 
 <script>
-function ouvrirJeu(){
-  var cadre=document.getElementById("cadre");
-  if(!cadre.src){cadre.src="jeux/belote.html";}
-  document.getElementById("zone").style.display="block";
-  document.getElementById("zone").scrollIntoView({behavior:"smooth"});
-}
-function recommencer(){
-  document.getElementById("cadre").src="jeux/belote.html?r="+Date.now();
-}
-function fermerJeu(){
-  document.getElementById("cadre").removeAttribute("src");
-  document.getElementById("zone").style.display="none";
-}
-</script>
+(function(){
+var $=function(id){return document.getElementById(id);};
+try{ if(window.self!==window.top) $('back').style.display='none'; }catch(e){ $('back').style.display='none'; }
 
+var SUITS=['♠','♥','♦','♣'];
+var RANKS=['7','8','9','10','V','D','R','A'];
+var PT_N={'7':0,'8':0,'9':0,'10':10,'V':2,'D':3,'R':4,'A':11};
+var PT_T={'7':0,'8':0,'9':14,'10':10,'V':20,'D':3,'R':4,'A':11};
+var OR_N=['7','8','9','V','D','R','10','A'];
+var OR_T=['7','8','D','R','10','A','9','V'];
+var PREFIX='gamehublirone-belote-';
+
+function pts(c,t){return c.s===t?PT_T[c.r]:PT_N[c.r];}
+function ord(c,t){return c.s===t?100+OR_T.indexOf(c.r):OR_N.indexOf(c.r);}
+function isRed(c){return c.s==='♥'||c.s==='♦';}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function show(id){['lobby','wait','game'].forEach(function(x){$(x).classList.toggle('hide',x!==id);});}
+function lobbyMsg(t){$('lobbyMsg').textContent=t;}
+function getName(){var n=$('nameIn').value.trim().slice(0,16);return n||'Joueur';}
+
+function newDeck(){
+  var d=[];
+  SUITS.forEach(function(s){RANKS.forEach(function(r){d.push({s:s,r:r});});});
+  for(var i=d.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=d[i];d[i]=d[j];d[j]=x;}
+  return d;
+}
+function trickWinner(trick,t){
+  var led=trick[0].c.s;
+  function val(c){return c.s===t?ord(c,t):(c.s===led?ord(c,t):-1);}
+  var best=trick[0];
+  trick.forEach(function(p){if(val(p.c)>val(best.c))best=p;});
+  return best.seat;
+}
+function legal(hand,trick,t,seat){
+  if(!trick.length) return hand.slice();
+  var led=trick[0].c.s;
+  var follow=hand.filter(function(c){return c.s===led;});
+  var tin=trick.filter(function(p){return p.c.s===t;}).map(function(p){return ord(p.c,t);});
+  var top=tin.length?Math.max.apply(null,tin):-1;
+  if(led===t){
+    if(!follow.length) return hand.slice();
+    var hi=follow.filter(function(c){return ord(c,t)>top;});
+    return hi.length?hi:follow;
+  }
+  if(follow.length) return follow;
+  var w=trickWinner(trick,t);
+  if(w%2===seat%2) return hand.slice();
+  var tr=hand.filter(function(c){return c.s===t;});
+  if(!tr.length) return hand.slice();
+  var hi2=tr.filter(function(c){return ord(c,t)>top;});
+  return hi2.length?hi2:tr;
+}
+
+/* ---------- Moteur de jeu (tourne chez l'hôte ou en solo) ---------- */
+var G=null, MODE=null, peer=null, hostConn=null, myName='', lobbySeats=[], roomCode='';
+
+function name(i){return G.seats[i].name;}
+function teamName(k){return name(k)+' & '+name(k+2);}
+function sortHand(h){h.sort(function(a,b){return SUITS.indexOf(a.s)-SUITS.indexOf(b.s)||ord(a,G.trump)-ord(b,G.trump);});}
+
+function startGame(seats){
+  G={seats:seats,scores:[0,0],dealer:3,target:501,tok:0};
+  newRound();
+}
+function newRound(){
+  G.dealer=(G.dealer+1)%4;
+  var d=newDeck();
+  G.deck=d; G.hands=[[],[],[],[]];
+  for(var k=0;k<5;k++) for(var i=0;i<4;i++) G.hands[i].push(d.pop());
+  G.turned=d.pop(); G.trump=null; G.taker=null; G.bidRound=1; G.bidCount=0;
+  G.turn=(G.dealer+1)%4; G.phase='bid'; G.trick=[]; G.won=[0,0]; G.tricksWon=[0,0];
+  G.beloteHolder=-1; G.beloteSaid=[]; G.summary='';
+  G.hands.forEach(sortHand);
+  G.msg='Nouvelle donne. '+name(G.turn)+' parle en premier.';
+  step();
+}
+function step(){
+  broadcast();
+  var s=G.seats[G.turn];
+  if(s.type==='bot'&&(G.phase==='bid'||G.phase==='play')){
+    var tok=++G.tok;
+    setTimeout(function(){if(G&&G.tok===tok)botMove();},800);
+  }
+}
+function doBid(seat,suit){
+  if(G.phase!=='bid'||seat!==G.turn) return;
+  if(suit){
+    if(G.bidRound===1&&suit!==G.turned.s) return;
+    if(G.bidRound===2&&suit===G.turned.s) return;
+    G.trump=suit; G.taker=seat;
+    G.hands[seat].push(G.turned);
+    for(var k=0;k<3;k++){
+      for(var i=0;i<4;i++){
+        var p=(G.dealer+1+i)%4;
+        if(p===seat){ if(k<2) G.hands[p].push(G.deck.pop()); }
+        else G.hands[p].push(G.deck.pop());
+      }
+    }
+    G.hands.forEach(sortHand);
+    G.hands.forEach(function(h,i){
+      var n=h.filter(function(c){return c.s===suit&&(c.r==='R'||c.r==='D');}).length;
+      if(n===2) G.beloteHolder=i;
+    });
+    G.phase='play'; G.turn=(G.dealer+1)%4;
+    G.msg=name(seat)+' prend à '+suit+' !';
+    step(); return;
+  }
+  G.bidCount++; G.msg=name(seat)+' passe.';
+  if(G.bidCount===4){
+    if(G.bidRound===1){ G.bidRound=2; G.bidCount=0; G.msg+=' Deuxième tour : on peut choisir une autre couleur.'; }
+    else { G.phase='wait'; G.msg='Tout le monde passe : nouvelle donne.'; broadcast(); setTimeout(newRound,1500); return; }
+  }
+  G.turn=(G.turn+1)%4;
+  step();
+}
+function doPlay(seat,idx){
+  if(G.phase!=='play'||seat!==G.turn) return;
+  var h=G.hands[seat], c=h[idx];
+  if(!c) return;
+  if(legal(h,G.trick,G.trump,seat).indexOf(c)<0) return;
+  h.splice(idx,1);
+  G.trick.push({seat:seat,c:c});
+  G.msg='';
+  if(seat===G.beloteHolder&&c.s===G.trump&&(c.r==='R'||c.r==='D')){
+    G.beloteSaid.push(c.r);
+    G.msg=name(seat)+(G.beloteSaid.length===1?' : Belote !':' : Rebelote !');
+  }
+  if(G.trick.length===4){
+    G.phase='trick';
+    var w=trickWinner(G.trick,G.trump);
+    var p=0; G.trick.forEach(function(x){p+=pts(x.c,G.trump);});
+    G.won[w%2]+=p; G.tricksWon[w%2]++;
+    G.msg=name(w)+' remporte le pli.';
+    broadcast();
+    var game=G;
+    setTimeout(function(){
+      if(G!==game) return;
+      G.trick=[]; G.turn=w;
+      if(G.hands[0].length===0){ G.won[w%2]+=10; endRound(); }
+      else { G.phase='play'; step(); }
+    },1300);
+    return;
+  }
+  G.turn=(G.turn+1)%4;
+  step();
+}
+function endRound(){
+  var t=G.taker%2, d=1-t, res=[0,0], txt;
+  var bel=G.beloteSaid.length===2?G.beloteHolder%2:-1;
+  var capT=G.tricksWon[d]===0, capD=G.tricksWon[t]===0;
+  var totT=(capT?250:G.won[t])+(bel===t?20:0);
+  var totD=(capD?250:G.won[d])+(bel===d?20:0);
+  if(totT>totD){ res[t]=totT; res[d]=totD; txt=(capT?'Capot ! ':'')+'Contrat réussi par '+teamName(t)+'.'; }
+  else { res[t]=(bel===t?20:0); res[d]=(capD?250:162)+(bel===d?20:0); txt=teamName(t)+' est dedans !'; }
+  G.scores[0]+=res[0]; G.scores[1]+=res[1];
+  G.summary=txt+' Points : '+teamName(0)+' '+res[0]+' — '+teamName(1)+' '+res[1]+'.';
+  if(G.scores[0]>=G.target||G.scores[1]>=G.target){
+    var wi=G.scores[0]>G.scores[1]?0:1;
+    G.summary+=' 🏆 Victoire de '+teamName(wi)+' !';
+    G.phase='over';
+  } else G.phase='roundEnd';
+  G.msg='Fin de la donne.';
+  broadcast();
+}
+function strength(h,su){
+  var v=0;
+  h.forEach(function(c){
+    if(c.s===su) v+=(c.r==='V'?4:c.r==='9'?3:c.r==='A'?2:1);
+    else if(c.r==='A') v+=1;
+  });
+  return v;
+}
+function botMove(){
+  var s=G.turn, h=G.hands[s], t=G.trump;
+  if(G.phase==='bid'){
+    if(G.bidRound===1){ doBid(s,strength(h.concat([G.turned]),G.turned.s)>=7?G.turned.s:null); }
+    else {
+      var best=null,bv=0;
+      SUITS.forEach(function(su){ if(su===G.turned.s) return; var v=strength(h,su); if(v>bv){bv=v;best=su;} });
+      doBid(s,bv>=7?best:null);
+    }
+    return;
+  }
+  var L=legal(h,G.trick,t,s), pick;
+  function low(a,b){return pts(a,t)-pts(b,t)||ord(a,t)-ord(b,t);}
+  if(!G.trick.length){
+    var aces=L.filter(function(c){return c.s!==t&&c.r==='A';});
+    pick=aces[0]||L.slice().sort(low)[0];
+  } else {
+    var w=trickWinner(G.trick,t);
+    if(w%2===s%2){
+      pick=L.slice().sort(function(a,b){return ((a.s===t)-(b.s===t))||pts(b,t)-pts(a,t);})[0];
+    } else {
+      var win=L.filter(function(c){return trickWinner(G.trick.concat([{seat:s,c:c}]),t)===s;});
+      pick=win.length?win.sort(function(a,b){return ord(a,t)-ord(b,t);})[0]:L.slice().sort(low)[0];
+    }
+  }
+  doPlay(s,h.indexOf(pick));
+}
+function handleAction(seat,a){
+  if(!G||!a) return;
+  if(a.type==='bid') doBid(seat,a.suit||null);
+  else if(a.type==='play') doPlay(seat,+a.i);
+  else if(a.type==='next'&&seat===0){
+    if(G.phase==='over'){ G.scores=[0,0]; G.phase='wait'; newRound(); }
+    else if(G.phase==='roundEnd'){ G.phase='wait'; newRound(); }
+  }
+}
+function viewFor(seat){
+  var my=G.phase==='play'&&G.turn===seat;
+  return {
+    phase:G.phase, me:seat, turn:G.turn, dealer:G.dealer,
+    names:G.seats.map(function(s){return s.name+(s.type==='bot'&&s.wasRemote?' 🤖':'');}),
+    counts:G.hands.map(function(h){return h.length;}),
+    hand:G.hands[seat],
+    legal:my?legal(G.hands[seat],G.trick,G.trump,seat).map(function(c){return G.hands[seat].indexOf(c);}):[],
+    trick:G.trick, trump:G.trump, taker:G.taker, turned:G.turned, bidRound:G.bidRound,
+    scores:G.scores, msg:G.msg, summary:G.summary
+  };
+}
+function broadcast(){
+  G.seats.forEach(function(s,i){
+    if(s.type==='me') render(viewFor(i));
+    else if(s.type==='remote'&&s.conn&&s.conn.open){ try{ s.conn.send({t:'view',v:viewFor(i)}); }catch(e){} }
+  });
+}
+function sendAction(a){
+  if(MODE==='guest'){ if(hostConn&&hostConn.open) hostConn.send({t:'act',a:a}); }
+  else handleAction(0,a);
+}
+
+/* ---------- Affichage ---------- */
+function cardHTML(c){return '<span class="card'+(isRed(c)?' red':'')+'">'+c.r+'<br>'+c.s+'</span>';}
+function render(v){
+  show('game');
+  var my=v.me%2;
+  $('sc').textContent='Nous : '+v.scores[my]+' — Eux : '+v.scores[1-my];
+  $('info').textContent=v.trump?('Atout : '+v.trump+' (pris par '+v.names[v.taker]+')'):('Enchères – tour '+v.bidRound);
+  for(var r=1;r<4;r++){
+    var i=(v.me+r)%4, el=$('s'+r);
+    el.innerHTML=esc(v.names[i])+'<br><small>'+v.counts[i]+' cartes'+(i===v.dealer?' · donneur':'')+(r===2?' · partenaire':'')+'</small>';
+    el.className='seat'+(v.turn===i&&(v.phase==='bid'||v.phase==='play')?' turn':'');
+  }
+  var pos=[[3,2],[2,3],[1,2],[2,1]], h='';
+  if(v.phase==='bid'&&v.turned) h+='<div style="grid-row:2;grid-column:2">'+cardHTML(v.turned)+'</div>';
+  v.trick.forEach(function(p){
+    var rr=(p.seat-v.me+4)%4;
+    h+='<div style="grid-row:'+pos[rr][0]+';grid-column:'+pos[rr][1]+'">'+cardHTML(p.c)+'</div>';
+  });
+  $('center').innerHTML=h;
+  $('msg').textContent=v.msg||'';
+  var b='';
+  if(v.phase==='bid'&&v.turn===v.me){
+    if(v.bidRound===1) b+='<button class="btn alt" type="button" data-act="bid" data-s="'+v.turned.s+'">Prendre à '+v.turned.s+'</button>';
+    else SUITS.forEach(function(s){ if(s!==v.turned.s) b+='<button class="btn alt" type="button" data-act="bid" data-s="'+s+'">Prendre à '+s+'</button>'; });
+    b+='<button class="btn grey" type="button" data-act="bid" data-s="">Passer</button>';
+  } else if(v.phase==='roundEnd'||v.phase==='over'){
+    b+='<p class="msg">'+esc(v.summary)+'</p>';
+    b+=v.me===0?'<button class="btn" type="button" data-act="next">'+(v.phase==='over'?'Nouvelle partie':'Donne suivante')+'</button>':'<p class="note">En attente de l\'hôte…</p>';
+  }
+  $('bidBox').innerHTML=b;
+  var hh='';
+  v.hand.forEach(function(c,i){
+    var ok=v.legal.indexOf(i)>=0;
+    hh+='<button type="button" class="card'+(isRed(c)?' red':'')+(ok?' ok':'')+'" data-act="play" data-i="'+i+'"'+(ok?'':' disabled')+' aria-label="'+c.r+' '+c.s+'">'+c.r+'<br>'+c.s+'</button>';
+  });
+  $('hand').innerHTML=hh;
+  $('me').textContent='Vous : '+v.names[v.me]+(v.turn===v.me&&(v.phase==='play'||v.phase==='bid')?' — à vous !':'');
+}
+$('game').addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');
+  if(!t||t.disabled) return;
+  var a=t.getAttribute('data-act');
+  if(a==='bid') sendAction({type:'bid',suit:t.getAttribute('data-s')||null});
+  else if(a==='play') sendAction({type:'play',i:+t.getAttribute('data-i')});
+  else if(a==='next') sendAction({type:'next'});
+});
+
+/* ---------- Multijoueur (PeerJS, chargé seulement si besoin) ---------- */
+function loadPeer(cb){
+  if(window.Peer) return cb();
+  var s=document.createElement('script');
+  s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+  s.onload=cb;
+  s.onerror=function(){ lobbyMsg('Impossible de charger le mode multijoueur. Vérifiez votre connexion Internet.'); };
+  document.head.appendChild(s);
+}
+function genCode(){var a='ABCDEFGHJKLMNPQRSTUVWXYZ',c='';for(var i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c;}
+function renderPlaces(names){
+  var h='';
+  for(var i=0;i<4;i++) h+='<li>Place '+(i+1)+(i%2===0?' (équipe A)':' (équipe B)')+' : '+(names[i]?esc(names[i]):'<em>libre → robot</em>')+'</li>';
+  $('places').innerHTML=h;
+}
+function updateWait(){
+  var n=lobbySeats.map(function(s){return s.name;});
+  renderPlaces(n);
+  lobbySeats.forEach(function(s){ if(s.conn&&s.conn.open){ try{s.conn.send({t:'lobby',names:n});}catch(e){} } });
+}
+function showWait(code,guest){
+  roomCode=code; show('wait');
+  $('codeShow').textContent=code;
+  $('btnStart').classList.toggle('hide',!!guest);
+  $('waitMsg').textContent=guest?'Connecté ! Attendez que l\'hôte lance la partie.':'Envoyez le code à vos amis. Gardez cette page ouverte pendant toute la partie.';
+  renderPlaces(guest?[]:lobbySeats.map(function(s){return s.name;}));
+}
+function onGuest(conn){
+  conn.on('data',function(d){
+    if(!d) return;
+    if(d.t==='hello'){
+      var nm=String(d.name||'Invité').slice(0,16);
+      if(G){
+        var idx=-1;
+        G.seats.forEach(function(s,i){ if(idx<0&&s.name===nm&&s.type==='bot'&&s.wasRemote) idx=i; });
+        if(idx<0){ conn.send({t:'full',msg:'La partie a déjà commencé.'}); return; }
+        G.seats[idx].type='remote'; G.seats[idx].conn=conn;
+        G.msg=nm+' est revenu !'; step(); return;
+      }
+      if(lobbySeats.length>=4){ conn.send({t:'full',msg:'La partie est complète.'}); return; }
+      lobbySeats.push({name:nm,type:'remote',conn:conn});
+      updateWait();
+    } else if(d.t==='act'&&G){
+      var seat=-1;
+      G.seats.forEach(function(s,i){ if(s.conn===conn) seat=i; });
+      if(seat>=0) handleAction(seat,d.a);
+    }
+  });
+  conn.on('close',function(){
+    if(G){
+      G.seats.forEach(function(s){
+        if(s.conn===conn){ s.type='bot'; s.conn=null; G.msg=s.name+' est parti : un robot le remplace.'; }
+      });
+      step();
+    } else {
+      lobbySeats=lobbySeats.filter(function(s){return s.conn!==conn;});
+      updateWait();
+    }
+  });
+}
+function createRoom(){
+  loadPeer(function(){
+    var code=genCode();
+    peer=new Peer(PREFIX+code);
+    peer.on('open',function(){ MODE='host'; lobbySeats=[{name:myName,type:'me'}]; showWait(code,false); });
+    peer.on('connection',onGuest);
+    peer.on('error',function(e){
+      if(e.type==='unavailable-id'){ peer.destroy(); createRoom(); }
+      else if(!G) lobbyMsg('Erreur réseau ('+e.type+'). Réessayez ou changez de réseau.');
+    });
+  });
+}
+function joinRoom(code){
+  loadPeer(function(){
+    peer=new Peer();
+    peer.on('open',function(){
+      hostConn=peer.connect(PREFIX+code,{reliable:true,serialization:'json'});
+      hostConn.on('open',function(){ MODE='guest'; hostConn.send({t:'hello',name:myName}); showWait(code,true); });
+      hostConn.on('data',function(d){
+        if(!d) return;
+        if(d.t==='lobby') renderPlaces(d.names);
+        else if(d.t==='view') render(d.v);
+        else if(d.t==='full'){ show('lobby'); lobbyMsg(d.msg); }
+      });
+      hostConn.on('close',function(){ $('msg').textContent='Connexion avec l\'hôte perdue.'; });
+    });
+    peer.on('error',function(e){
+      show('lobby');
+      lobbyMsg(e.type==='peer-unavailable'?'Code introuvable. Vérifiez le code, et que l\'hôte garde sa page ouverte.':'Erreur réseau ('+e.type+'). Essayez un autre réseau.');
+    });
+    setTimeout(function(){ if(MODE!=='guest') lobbyMsg('La connexion prend du temps… Vérifiez le code ou essayez un autre réseau.'); },15000);
+  });
+}
+
+/* ---------- Boutons de l'accueil du jeu ---------- */
+$('btnSolo').addEventListener('click',function(){
+  MODE='solo';
+  startGame([{name:getName(),type:'me'},{name:'Robot 1',type:'bot'},{name:'Robot partenaire',type:'bot'},{name:'Robot 2',type:'bot'}]);
+});
+$('btnCreate').addEventListener('click',function(){ myName=getName(); lobbyMsg('Création de la partie…'); createRoom(); });
+$('btnJoin').addEventListener('click',function(){
+  myName=getName();
+  var c=$('codeIn').value.trim().toUpperCase().replace(/[^A-Z]/g,'');
+  if(c.length!==5){ lobbyMsg('Le code doit contenir 5 lettres.'); return; }
+  lobbyMsg('Connexion…'); joinRoom(c);
+});
+$('btnStart').addEventListener('click',function(){
+  var seats=lobbySeats.map(function(s){return {name:s.name,type:s.type,conn:s.conn||null,wasRemote:s.type==='remote'};});
+  var k=1; while(seats.length<4) seats.push({name:'Robot '+(k++),type:'bot'});
+  startGame(seats);
+});
+$('btnShare').addEventListener('click',function(){
+  var url=location.href.split('?')[0].split('#')[0]+'?code='+roomCode;
+  var text='Rejoins ma partie de Belote ! Code : '+roomCode;
+  function fallback(){ $('waitMsg').textContent=text+' — '+url; }
+  if(navigator.share){ navigator.share({title:'Belote',text:text,url:url}).catch(fallback); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(text+' '+url).then(function(){ $('waitMsg').textContent='Lien copié !'; },fallback); }
+  else fallback();
+});
+var qp=new URLSearchParams(location.search).get('code');
+if(qp){ $('codeIn').value=qp.toUpperCase(); lobbyMsg('Code reçu : écrivez votre prénom puis appuyez sur Rejoindre.'); }
+})();
+</script>
 </body>
 </html>
 <!-- FIN DU FICHIER -->
