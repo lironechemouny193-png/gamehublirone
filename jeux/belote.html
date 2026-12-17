@@ -1,1120 +1,714 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Belote – GameHub</title>
-<meta name="description" content="Jouez à la belote gratuitement : seul contre des robots ou entre amis avec un code de partie privée.">
 <style>
-  :root {
-    --violet: #6d28d9;
-    --violet-clair: #8b5cf6;
-    --turquoise: #14b8a6;
-    --jaune: #facc15;
-    --fond: #0f0d1a;
-    --carte: #1c1830;
-    --texte: #f5f3ff;
-    --texte-doux: #c4b5fd;
-    --tapis: #0d5c46;
-    --tapis-bord: #083d2f;
-    --rouge: #dc2626;
-    --cw: clamp(46px, 8.5vw, 80px);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--fond);
-    color: var(--texte);
-    line-height: 1.4;
-    -webkit-tap-highlight-color: transparent;
-  }
-  button { font: inherit; cursor: pointer; }
-  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
-    outline: 3px solid var(--jaune); outline-offset: 2px;
-  }
-  .hidden { display: none !important; }
-  .screen { max-width: 1100px; margin: 0 auto; padding: 16px; }
-
-  /* ---------- En-tête ---------- */
-  .topbar {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    flex-wrap: wrap; margin-bottom: 12px;
-  }
-  .topbar a { color: var(--texte-doux); text-decoration: none; font-weight: 600; }
-  .brand { font-weight: 800; font-size: 1.2rem; }
-
-  /* ---------- Boutons & champs ---------- */
-  .btn {
-    border: none; border-radius: 12px; padding: 14px 20px; font-weight: 700;
-    font-size: 1.05rem; color: white; background: var(--violet);
-    min-height: 48px; transition: transform .1s, filter .15s;
-  }
-  .btn:hover { filter: brightness(1.12); }
-  .btn:active { transform: scale(.97); }
-  .btn.turquoise { background: var(--turquoise); }
-  .btn.ghost { background: transparent; border: 2px solid var(--violet-clair); color: var(--texte); }
-  .btn.small { padding: 8px 14px; min-height: 40px; font-size: .95rem; }
-  .btn:disabled { opacity: .5; cursor: not-allowed; }
-  label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--texte-doux); }
-  input[type=text], select {
-    width: 100%; padding: 14px; border-radius: 12px; border: 2px solid #3b3360;
-    background: #14112a; color: var(--texte); font-size: 1.1rem;
-  }
-  .code-input { text-transform: uppercase; letter-spacing: .3em; font-weight: 800; text-align: center; }
-
-  /* ---------- Menu ---------- */
-  .hero {
-    background: linear-gradient(135deg, var(--violet), var(--turquoise));
-    border-radius: 20px; padding: 28px 20px; text-align: center; margin-bottom: 18px;
-  }
-  .hero h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); }
-  .hero p { opacity: .95; margin-top: 6px; }
-  .panel {
-    background: var(--carte); border-radius: 18px; padding: 20px; margin-bottom: 16px;
-  }
-  .panel h2 { font-size: 1.2rem; margin-bottom: 12px; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; }
-  .row > * { flex: 1 1 200px; }
-  .stack > * + * { margin-top: 12px; }
-  .error { background: #3b0d16; border: 1px solid var(--rouge); padding: 12px; border-radius: 12px; }
-  .muted { color: var(--texte-doux); font-size: .95rem; }
-  details summary { cursor: pointer; font-weight: 700; }
-  details ul { margin: 10px 0 0 20px; }
-  details li { margin-bottom: 6px; color: var(--texte-doux); }
-
-  /* ---------- Salon ---------- */
-  .bigcode {
-    font-size: clamp(2.2rem, 9vw, 3.6rem); font-weight: 900; letter-spacing: .25em;
-    text-align: center; background: #14112a; border-radius: 16px; padding: 14px;
-    border: 2px dashed var(--violet-clair); margin: 10px 0;
-  }
-  .seats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .seat-card { border-radius: 14px; padding: 14px; background: #14112a; border-left: 6px solid var(--violet-clair); }
-  .seat-card.t1 { border-left-color: var(--turquoise); }
-  .seat-card small { color: var(--texte-doux); display: block; }
-
-  /* ---------- Table ---------- */
-  .scorebar {
-    display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    background: var(--carte); border-radius: 14px; padding: 10px 14px; margin-bottom: 10px;
-  }
-  .score { font-weight: 800; }
-  .score .us { color: var(--turquoise); }
-  .score .them { color: #f472b6; }
-  .trump-info { font-weight: 700; }
-  .table {
-    position: relative;
-    background: radial-gradient(ellipse at center, #13795d 0%, var(--tapis) 55%, var(--tapis-bord) 100%);
-    border-radius: 28px; border: 6px solid #3a2a12;
-    display: grid;
-    grid-template-columns: 1fr 2fr 1fr;
-    grid-template-rows: auto minmax(calc(var(--cw) * 3.2), 1fr) auto;
-    grid-template-areas: ". top ." "left center right" ". bottom .";
-    padding: 10px; gap: 6px; min-height: 46vh;
-  }
-  .pos { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-  .pos.top { grid-area: top; } .pos.left { grid-area: left; } .pos.right { grid-area: right; } .pos.bottom { grid-area: bottom; }
-  .player-tag {
-    background: rgba(0,0,0,.45); border-radius: 12px; padding: 6px 10px; font-weight: 700;
-    font-size: .95rem; max-width: 100%; border: 2px solid transparent;
-  }
-  .player-tag.turn { border-color: var(--jaune); box-shadow: 0 0 14px rgba(250,204,21,.6); }
-  .player-tag .badges { font-size: .78rem; font-weight: 600; color: #d1fae5; }
-  .backs { display: flex; margin-top: 4px; }
-  .back {
-    width: 14px; height: 22px; border-radius: 3px; margin-left: -5px;
-    background: repeating-linear-gradient(45deg, var(--violet), var(--violet) 3px, var(--violet-clair) 3px, var(--violet-clair) 6px);
-    border: 1px solid white;
-  }
-  .center {
-    grid-area: center; position: relative;
-    display: grid; grid-template-columns: 1fr auto 1fr; grid-template-rows: 1fr auto 1fr;
-    align-items: center; justify-items: center;
-  }
-  .slot { min-width: var(--cw); min-height: calc(var(--cw) * 1.4); }
-  .slot.top { grid-column: 2; grid-row: 1; }
-  .slot.left { grid-column: 1; grid-row: 2; justify-self: end; }
-  .slot.right { grid-column: 3; grid-row: 2; justify-self: start; }
-  .slot.bottom { grid-column: 2; grid-row: 3; }
-  .slot.mid { grid-column: 2; grid-row: 2; text-align: center; font-size: .85rem; color: #d1fae5; }
-  .winner-glow .card { box-shadow: 0 0 0 3px var(--jaune), 0 6px 14px rgba(0,0,0,.4); }
-
-  /* ---------- Cartes ---------- */
-  .card {
-    width: var(--cw); height: calc(var(--cw) * 1.4);
-    background: white; color: #111; border-radius: 8px; border: 1px solid #ccc;
-    position: relative; display: inline-flex; align-items: center; justify-content: center;
-    font-weight: 800; box-shadow: 0 4px 10px rgba(0,0,0,.35); padding: 0; flex-shrink: 0;
-    transition: transform .12s, opacity .15s;
-  }
-  .card.red { color: var(--rouge); }
-  .card .corner { position: absolute; top: 3px; left: 5px; font-size: calc(var(--cw) * .26); line-height: 1; text-align: center; }
-  .card .big { font-size: calc(var(--cw) * .5); }
-  .card.trump::after {
-    content: "★"; position: absolute; bottom: 2px; right: 4px; font-size: calc(var(--cw) * .2); color: #b45309;
-  }
-  .hand {
-    display: flex; justify-content: center; flex-wrap: nowrap; padding: 14px 8px 8px; min-height: calc(var(--cw) * 1.4 + 30px);
-  }
-  .hand .card + .card { margin-left: calc(var(--cw) * -0.12); }
-  .hand .card.playable { cursor: pointer; }
-  .hand .card.playable:hover, .hand .card.playable:focus-visible { transform: translateY(-12px); }
-  .hand .card.dim { opacity: .45; }
-  .hand.my-turn .card.playable { box-shadow: 0 0 0 3px var(--jaune), 0 4px 10px rgba(0,0,0,.35); }
-
-  .bidbox { background: var(--carte); border-radius: 14px; padding: 12px; margin-top: 10px; text-align: center; }
-  .bidbox .row { justify-content: center; margin-top: 8px; }
-  .bidbox .row > * { flex: 0 1 auto; }
-  .status { text-align: center; font-weight: 700; margin-top: 8px; min-height: 1.4em; }
-  .log { text-align: center; color: var(--texte-doux); font-size: .9rem; min-height: 1.3em; }
-
-  /* ---------- Fenêtre de fin de manche ---------- */
-  .overlay {
-    position: fixed; inset: 0; background: rgba(5,3,15,.75); display: flex;
-    align-items: center; justify-content: center; padding: 16px; z-index: 20;
-  }
-  .modal { background: var(--carte); border-radius: 20px; padding: 22px; max-width: 460px; width: 100%; text-align: center; }
-  .modal h2 { font-size: 1.6rem; margin-bottom: 10px; }
-  .modal table { width: 100%; border-collapse: collapse; margin: 12px 0; }
-  .modal td, .modal th { padding: 6px; border-bottom: 1px solid #2f2950; }
-
-  .toast {
-    position: fixed; left: 50%; top: 18px; transform: translateX(-50%);
-    background: var(--jaune); color: #1a1200; font-weight: 800; padding: 12px 20px;
-    border-radius: 999px; z-index: 30; box-shadow: 0 8px 20px rgba(0,0,0,.4);
-  }
-
-  @media (max-width: 600px) {
-    .seats { grid-template-columns: 1fr; }
-    .table { border-radius: 18px; border-width: 4px; }
-    .player-tag { font-size: .8rem; padding: 4px 6px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
-  }
+  :root { --violet:#6d28d9; --turq:#14b8a6; --jaune:#facc15; --fond:#0f0d1a; --carte:#1c1830; --texte:#f5f3ff; --doux:#c4b5fd; --rouge:#ef4444; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif; background:var(--fond); color:var(--texte); line-height:1.4; padding:12px; }
+  .wrap { max-width:900px; margin:0 auto; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .top a { color:var(--doux); }
+  .box { background:var(--carte); border-radius:16px; padding:16px; margin-bottom:12px; }
+  .box h2 { font-size:1.3rem; margin-bottom:6px; }
+  .box p { color:var(--doux); }
+  label { display:block; color:var(--doux); font-weight:600; margin-bottom:6px; }
+  input { width:100%; padding:12px; border-radius:12px; border:2px solid #3b3358; background:#14112a; color:var(--texte); font-size:1.1rem; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .centrer { justify-content:center; }
+  .btn { border:none; border-radius:12px; padding:12px 18px; font-size:1.05rem; font-weight:700; cursor:pointer; color:#fff; background:#3b3358; min-height:48px; }
+  .btn.v { background:var(--violet); }
+  .btn.t { background:var(--turq); color:#06221f; }
+  .erreur { display:none; background:#3b0d0d; border:2px solid var(--rouge); color:#fecaca; padding:12px; border-radius:12px; margin-bottom:12px; }
+  .cache { display:none !important; }
+  .petit { color:var(--doux); font-size:.9rem; }
+  .msg { text-align:center; min-height:1.6em; margin:8px 0; color:var(--doux); font-weight:600; }
+  .gros-code { font-size:2.4rem; font-weight:800; letter-spacing:.3em; color:var(--jaune); text-align:center; margin:8px 0; }
+  #listeJoueurs { list-style:none; margin-top:8px; }
+  #listeJoueurs li { padding:8px 0; border-bottom:1px solid #2a2440; }
+  .scores { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-weight:700; }
+  .atout { color:var(--jaune); }
+  .plateau { display:grid; grid-template-columns:1fr auto 1fr; grid-template-rows:auto auto auto; gap:8px; align-items:center; justify-items:center; }
+  .joueur { background:#2a2148; border-radius:12px; padding:8px 12px; text-align:center; font-size:.95rem; border:2px solid transparent; white-space:pre-line; }
+  .joueur.actif { border-color:var(--jaune); }
+  .centre { display:grid; grid-template-columns:repeat(3,64px); grid-template-rows:repeat(3,86px); gap:4px; justify-items:center; align-items:center; }
+  .carte { width:58px; height:82px; border-radius:8px; background:#fff; color:#111; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:800; font-size:1.3rem; border:2px solid #ccc; box-shadow:0 2px 4px #0006; font-family:-apple-system,system-ui,sans-serif; }
+  .carte.rouge { color:#dc2626; }
+  .main { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:10px; }
+  .main button.carte { cursor:pointer; }
+  .main button.carte:disabled { cursor:default; }
+  .main button.carte.jouable { border-color:var(--jaune); transform:translateY(-4px); }
+  .main button.carte.grise { opacity:.45; }
+  #bilan h3 { margin-bottom:8px; }
+  #bilan p { margin:4px 0; }
 </style>
 </head>
 <body>
-
-<!-- ================= MENU ================= -->
-<section id="menu" class="screen">
-  <div class="topbar">
-    <a href="../index.html">← Retour à GameHub</a>
-    <span class="brand">🃏 Belote</span>
+<div class="wrap">
+  <div class="top">
+    <a id="retour" href="../index.html">← Retour à GameHub</a>
+    <strong>🃏 Belote</strong>
   </div>
+  <div id="erreur" class="erreur" role="alert"></div>
 
-  <div class="hero">
-    <h1>Belote 🃏</h1>
-    <p>Jouez seul contre des robots, ou entre amis avec un code de partie privée.</p>
-  </div>
-
-  <div id="menuError" class="error hidden" role="alert"></div>
-
-  <div class="panel stack">
-    <div>
-      <label for="nameInput">Votre prénom ou pseudo</label>
-      <input id="nameInput" type="text" maxlength="16" placeholder="Ex. : Lirone" autocomplete="nickname">
+  <section id="ecranMenu">
+    <div class="box">
+      <label for="nom">Votre prénom ou pseudo</label>
+      <input id="nom" maxlength="15" placeholder="Ex. : Lirone" autocomplete="off">
     </div>
-  </div>
-
-  <div class="panel stack">
-    <h2>🤖 Jouer seul</h2>
-    <p class="muted">Vous jouez avec un robot partenaire contre deux robots adversaires.</p>
-    <button class="btn turquoise" id="soloBtn">Jouer contre les robots</button>
-  </div>
-
-  <div class="panel stack">
-    <h2>👥 Partie privée entre amis</h2>
-    <p class="muted">Créez une partie, puis envoyez le code à vos amis (2 à 4 joueurs). Les places vides sont prises par des robots.</p>
-    <button class="btn" id="createBtn">Créer une partie privée</button>
-    <div>
-      <label for="codeInput">Vous avez reçu un code ?</label>
-      <div class="row">
-        <input id="codeInput" class="code-input" type="text" maxlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters">
-        <button class="btn ghost" id="joinBtn">Rejoindre</button>
+    <div class="box">
+      <h2>🤖 Jouer seul</h2>
+      <p>Vous jouez avec un robot partenaire contre deux robots adversaires.</p>
+      <div class="row"><button class="btn t" id="btnSolo" type="button">Jouer contre les robots</button></div>
+    </div>
+    <div class="box">
+      <h2>👥 Partie privée entre amis</h2>
+      <p>Créez une partie, puis envoyez le code à vos amis (2 à 4 joueurs). Les places vides sont prises par des robots.</p>
+      <div class="row"><button class="btn v" id="btnCreer" type="button">Créer une partie privée</button></div>
+      <label for="code" style="margin-top:16px">Vous avez reçu un code ?</label>
+      <div class="row" style="margin-top:0">
+        <input id="code" maxlength="5" placeholder="ABCDE" autocomplete="off" style="flex:1;text-transform:uppercase">
+        <button class="btn v" id="btnRejoindre" type="button">Rejoindre</button>
       </div>
     </div>
-  </div>
+    <p id="infoMenu" class="msg"></p>
+    <p class="petit">Version simplifiée : sans annonces (tierce, carré…). Belote-Rebelote, capot et « dedans » sont comptés. Partie en 501 points.</p>
+  </section>
 
-  <div class="panel">
-    <details>
-      <summary>📖 Règles rapides</summary>
-      <ul>
-        <li>4 joueurs, 2 équipes : vous jouez avec le joueur en face de vous.</li>
-        <li>32 cartes. Chacun reçoit 5 cartes, puis une carte est retournée.</li>
-        <li>1er tour : on peut <strong>prendre</strong> la couleur de la carte retournée comme atout, ou passer.</li>
-        <li>2e tour : si tout le monde a passé, on peut choisir une autre couleur d'atout.</li>
-        <li>Il faut fournir la couleur demandée. Sinon, il faut couper avec un atout, sauf si votre partenaire est maître du pli.</li>
-        <li>À l'atout, il faut monter (jouer plus fort) si possible.</li>
-        <li>Atout : Valet 20, 9 = 14, As 11, 10 = 10, Roi 4, Dame 3. Autres couleurs : As 11, 10 = 10, Roi 4, Dame 3, Valet 2.</li>
-        <li>Dernier pli : +10. Roi + Dame d'atout dans la même main : Belote-Rebelote, +20.</li>
-        <li>L'équipe qui a pris doit faire plus de points que l'autre, sinon elle est « dedans » et l'autre équipe marque 162.</li>
-        <li>Version simplifiée : pas d'annonces (tierce, carré…).</li>
-      </ul>
-    </details>
-  </div>
-</section>
-
-<!-- ================= SALON ================= -->
-<section id="lobby" class="screen hidden">
-  <div class="topbar">
-    <button class="btn ghost small" data-quit>✕ Quitter</button>
-    <span class="brand">🃏 Partie privée</span>
-  </div>
-  <div class="panel">
-    <h2>Code de la partie</h2>
-    <div class="bigcode" id="lobbyCode" aria-live="polite">-----</div>
-    <div class="row">
-      <button class="btn turquoise" id="shareBtn">📤 Partager le lien</button>
-      <button class="btn ghost" id="copyCodeBtn">📋 Copier le code</button>
+  <section id="ecranSalon" class="cache">
+    <div class="box">
+      <h2>Code de la partie</h2>
+      <div id="codeAffiche" class="gros-code">-----</div>
+      <div class="row centrer">
+        <button class="btn v" id="btnPartager" type="button">📤 Partager le lien</button>
+        <button class="btn" id="btnCopier" type="button">📋 Copier le code</button>
+      </div>
+      <h2 style="margin-top:16px">Joueurs</h2>
+      <ul id="listeJoueurs"></ul>
+      <p id="salonInfo" class="msg"></p>
+      <div class="row centrer">
+        <button class="btn t" id="btnLancer" type="button">▶ Lancer la partie</button>
+        <button class="btn" id="btnQuitter1" type="button">Quitter</button>
+      </div>
     </div>
-    <p class="muted" style="margin-top:10px">Vos amis ouvrent la page Belote, tapent ce code et appuient sur « Rejoindre ». Gardez cette page ouverte pendant toute la partie.</p>
-  </div>
-  <div class="panel">
-    <h2>Joueurs</h2>
-    <div class="seats" id="lobbySeats"></div>
-    <p class="muted" style="margin-top:10px">Équipe 🟦 : places 1 et 3. Équipe 🟪 : places 2 et 4. Les places vides seront jouées par des robots.</p>
-  </div>
-  <div class="panel stack" id="lobbyHostPanel">
-    <div>
-      <label for="targetSelect">Partie en</label>
-      <select id="targetSelect">
-        <option value="501">501 points (partie courte)</option>
-        <option value="1000" selected>1000 points (partie classique)</option>
-      </select>
+  </section>
+
+  <section id="ecranJeu" class="cache">
+    <div class="box scores">
+      <span id="sNous"></span>
+      <span id="sAtout" class="atout"></span>
+      <span id="sEux"></span>
     </div>
-    <button class="btn" id="startBtn">▶ Lancer la partie</button>
-  </div>
-  <div class="panel hidden" id="lobbyWait">
-    <p>⏳ En attente que l'hôte lance la partie…</p>
-  </div>
-</section>
+    <div class="plateau">
+      <div id="pHaut" class="joueur" style="grid-column:2;grid-row:1"></div>
+      <div id="pGauche" class="joueur" style="grid-column:1;grid-row:2"></div>
+      <div id="centre" class="centre" style="grid-column:2;grid-row:2"></div>
+      <div id="pDroite" class="joueur" style="grid-column:3;grid-row:2"></div>
+      <div id="pBas" class="joueur" style="grid-column:2;grid-row:3"></div>
+    </div>
+    <div class="msg" id="message"></div>
+    <div id="encheres" class="row centrer cache"></div>
+    <div id="bilan" class="box cache"></div>
+    <div class="main" id="main"></div>
+    <div class="row centrer"><button class="btn" id="btnQuitter2" type="button">Quitter la partie</button></div>
+  </section>
+</div>
 
-<!-- ================= TABLE ================= -->
-<section id="game" class="screen hidden">
-  <div class="topbar">
-    <button class="btn ghost small" data-quit>✕ Quitter</button>
-    <span id="gameCode" class="muted"></span>
-  </div>
-  <div class="scorebar">
-    <div class="score" id="scoreLine"></div>
-    <div class="trump-info" id="trumpLine"></div>
-  </div>
-  <div class="table" id="table">
-    <div class="pos top" id="pos-top"></div>
-    <div class="pos left" id="pos-left"></div>
-    <div class="pos right" id="pos-right"></div>
-    <div class="center" id="center"></div>
-    <div class="pos bottom" id="pos-bottom"></div>
-  </div>
-  <div class="status" id="status" aria-live="polite"></div>
-  <div class="log" id="log"></div>
-  <div id="bidBox"></div>
-  <div class="hand" id="hand" aria-label="Vos cartes"></div>
-</section>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
 
-<div id="overlay" class="overlay hidden"></div>
-<div id="toast" class="toast hidden" role="status"></div>
+  function montrerErreur(t) { var e = $("erreur"); e.textContent = "⚠️ " + t; e.style.display = "block"; }
+  function cacherErreur() { $("erreur").style.display = "none"; }
+  function info(t) { $("infoMenu").textContent = t; }
+  window.addEventListener("error", function (ev) { montrerErreur("Erreur : " + (ev.message || "inconnue")); });
 
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" type="476d94a0978443a020ca7cd4-text/javascript"></script>
-<script type="476d94a0978443a020ca7cd4-text/javascript">
-"use strict";
+  if (window.self !== window.top) { $("retour").style.visibility = "hidden"; }
 
-/* =========================================================
-   1. CARTES ET RÈGLES
-   ========================================================= */
-const SUITS = ["S", "H", "C", "D"];
-const SUIT_SYM = { S: "♠", H: "♥", D: "♦", C: "♣" };
-const SUIT_NAME = { S: "Pique", H: "Cœur", D: "Carreau", C: "Trèfle" };
-const RANKS = ["7", "8", "9", "T", "J", "Q", "K", "A"];
-const RANK_LABEL = { "7": "7", "8": "8", "9": "9", T: "10", J: "V", Q: "D", K: "R", A: "A" };
-const TRUMP_ORDER = ["7", "8", "Q", "K", "T", "A", "9", "J"];
-const PLAIN_ORDER = ["7", "8", "9", "J", "Q", "K", "T", "A"];
-const TRUMP_PTS = { J: 20, "9": 14, A: 11, T: 10, K: 4, Q: 3, "8": 0, "7": 0 };
-const PLAIN_PTS = { A: 11, T: 10, K: 4, Q: 3, J: 2, "9": 0, "8": 0, "7": 0 };
-const BOT_NAMES = ["Robot Léo", "Robot Zoé", "Robot Max"];
+  /* ---------- Cartes et règles ---------- */
+  var COULEURS = ["♠", "♥", "♦", "♣"];
+  var NOMS_COUL = { "♠": "Pique", "♥": "Cœur", "♦": "Carreau", "♣": "Trèfle" };
+  var RANGS = ["7", "8", "9", "10", "J", "Q", "K", "A"];
+  var AFF = { "J": "V", "Q": "D", "K": "R" };
+  var ORDRE_ATOUT = ["7", "8", "Q", "K", "10", "A", "9", "J"];
+  var ORDRE_NORMAL = ["7", "8", "9", "J", "Q", "K", "10", "A"];
+  var PTS_ATOUT = { "J": 20, "9": 14, "A": 11, "10": 10, "K": 4, "Q": 3, "8": 0, "7": 0 };
+  var PTS_NORMAL = { "A": 11, "10": 10, "K": 4, "Q": 3, "J": 2, "9": 0, "8": 0, "7": 0 };
+  var BUT = 501;
+  var PREFIXE = "gamehublirone-belote-v1-";
+  var POS = ["pBas", "pDroite", "pHaut", "pGauche"];
 
-const rankOf = c => c[0];
-const suitOf = c => c[1];
-const partnerOf = s => (s + 2) % 4;
-
-function fullDeck() {
-  const d = [];
-  for (const s of SUITS) for (const r of RANKS) d.push(r + s);
-  return d;
-}
-function shuffle(a) {
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+  function coul(c) { return c.slice(-1); }
+  function rang(c) { return c.slice(0, -1); }
+  function equipe(s) { return s % 2; }
+  function points(c, atout) { return coul(c) === atout ? PTS_ATOUT[rang(c)] : PTS_NORMAL[rang(c)]; }
+  function force(c, atout, dem) {
+    if (coul(c) === atout) return 100 + ORDRE_ATOUT.indexOf(rang(c));
+    if (coul(c) === dem) return ORDRE_NORMAL.indexOf(rang(c));
+    return -1;
   }
-  return a;
-}
-function points(c, trump) {
-  return suitOf(c) === trump ? TRUMP_PTS[rankOf(c)] : PLAIN_PTS[rankOf(c)];
-}
-function strength(c, trump, lead) {
-  if (suitOf(c) === trump) return 100 + TRUMP_ORDER.indexOf(rankOf(c));
-  if (suitOf(c) === lead) return 50 + PLAIN_ORDER.indexOf(rankOf(c));
-  return PLAIN_ORDER.indexOf(rankOf(c));
-}
-function trickWinner(trick, trump) {
-  const lead = suitOf(trick[0].card);
-  let best = trick[0];
-  for (const p of trick) {
-    if (strength(p.card, trump, lead) > strength(best.card, trump, lead)) best = p;
+  function melanger(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
   }
-  return best.seat;
-}
-function sortHand(hand, trump) {
-  return hand.slice().sort((a, b) => {
-    const sa = SUITS.indexOf(suitOf(a)), sb = SUITS.indexOf(suitOf(b));
-    if (sa !== sb) return sa - sb;
-    const order = suitOf(a) === trump ? TRUMP_ORDER : PLAIN_ORDER;
-    return order.indexOf(rankOf(a)) - order.indexOf(rankOf(b));
-  });
-}
-
-/* Cartes autorisées selon les règles classiques */
-function legalCards(hand, trick, trump, seat) {
-  if (trick.length === 0) return hand.slice();
-  const lead = suitOf(trick[0].card);
-  const sameSuit = hand.filter(c => suitOf(c) === lead);
-  const trumps = hand.filter(c => suitOf(c) === trump);
-  const trickTrumps = trick.map(p => p.card).filter(c => suitOf(c) === trump);
-  const maxTrump = trickTrumps.length ? Math.max(...trickTrumps.map(c => TRUMP_ORDER.indexOf(rankOf(c)))) : -1;
-  const higher = trumps.filter(c => TRUMP_ORDER.indexOf(rankOf(c)) > maxTrump);
-
-  if (lead === trump) {
-    if (sameSuit.length) return higher.length ? higher : sameSuit;
-    return hand.slice();
+  function nouveauPaquet() {
+    var p = [];
+    COULEURS.forEach(function (s) { RANGS.forEach(function (r) { p.push(r + s); }); });
+    return melanger(p);
   }
-  if (sameSuit.length) return sameSuit;
-  if (trickWinner(trick, trump) === partnerOf(seat)) return hand.slice();
-  if (!trumps.length) return hand.slice();
-  if (trickTrumps.length) return higher.length ? higher : trumps;
-  return trumps;
-}
-
-/* =========================================================
-   2. ÉTAT DE LA PARTIE (géré uniquement par l'hôte)
-   ========================================================= */
-let G = null;            // état complet (hôte seulement)
-let role = null;         // "solo" | "host" | "client"
-let mySeat = 0;
-let myName = "";
-let roomCode = "";
-let peer = null;
-let hostConn = null;
-const conns = {};        // peerId -> { conn, seat }
-let botTimer = null;
-let trickTimer = null;
-let view = null;
-let lastAnnounceId = 0;
-
-const PEER_PREFIX = "gamehublirone-belote-";
-const isHost = () => role === "host" || role === "solo";
-
-function botSeat(i) {
-  return { name: BOT_NAMES[(i + 2) % 3], human: false, bot: true, online: true, peer: null };
-}
-function newGame() {
-  const seats = [{ name: myName, human: true, bot: false, online: true, peer: null }];
-  for (let i = 1; i < 4; i++) seats.push(botSeat(i));
-  return {
-    phase: "lobby", seats, dealer: 0, scores: [0, 0], target: 1000, round: 0,
-    hands: [[], [], [], []], deck: [], turned: null, bidRound: 1, bidCount: 0,
-    turn: 0, trump: null, taker: null, trick: [], pause: false, trickWin: null,
-    won: [[], []], tricksCount: [0, 0], beloteSeat: null, beloteCalls: 0,
-    announce: "", announceId: 0, log: "", summary: null, winnerTeam: null
-  };
-}
-
-function say(text) { G.log = text; }
-function announce(text) { G.announce = text; G.announceId++; }
-
-function startGame() {
-  G.scores = [0, 0];
-  G.round = 0;
-  G.winnerTeam = null;
-  G.dealer = Math.floor(Math.random() * 4);
-  startRound();
-}
-
-function startRound() {
-  G.round++;
-  G.dealer = (G.dealer + 1) % 4;
-  const deck = shuffle(fullDeck());
-  G.hands = [[], [], [], []];
-  for (const n of [3, 2]) {
-    for (let k = 1; k <= 4; k++) {
-      const s = (G.dealer + k) % 4;
-      G.hands[s].push(...deck.splice(0, n));
+  function nomCarte(c) {
+    var n = { "J": "Valet", "Q": "Dame", "K": "Roi", "A": "As" }[rang(c)] || rang(c);
+    return n + " de " + NOMS_COUL[coul(c)];
+  }
+  function gagnantPli(pli, atout) {
+    var dem = coul(pli[0].carte), best = pli[0];
+    for (var i = 1; i < pli.length; i++) {
+      if (force(pli[i].carte, atout, dem) > force(best.carte, atout, dem)) best = pli[i];
     }
+    return best.siege;
   }
-  G.turned = deck.shift();
-  G.deck = deck;
-  G.hands = G.hands.map(h => sortHand(h, null));
-  Object.assign(G, {
-    phase: "bidding", bidRound: 1, bidCount: 0, turn: (G.dealer + 1) % 4,
-    trump: null, taker: null, trick: [], pause: false, trickWin: null,
-    won: [[], []], tricksCount: [0, 0], beloteSeat: null, beloteCalls: 0, summary: null
-  });
-  say(`Manche ${G.round} : ${G.seats[G.dealer].name} distribue.`);
-}
-
-function doBid(seat, a) {
-  if (G.phase !== "bidding" || G.turn !== seat) return;
-  const name = G.seats[seat].name;
-  if (a.pass) {
-    G.bidCount++;
-    say(`${name} passe.`);
-    if (G.bidCount >= 4) {
-      if (G.bidRound === 1) {
-        G.bidRound = 2; G.bidCount = 0; G.turn = (G.dealer + 1) % 4;
-        say("Personne n'a pris. 2e tour : choix d'une autre couleur.");
-      } else {
-        announce("Tout le monde passe : nouvelle donne");
-        startRound();
+  function cartesJouables(main, pli, atout, siege) {
+    if (pli.length === 0) return main.slice();
+    var dem = coul(pli[0].carte);
+    var memes = main.filter(function (c) { return coul(c) === dem; });
+    var atouts = main.filter(function (c) { return coul(c) === atout; });
+    var maxAtout = -1;
+    pli.forEach(function (p) { if (coul(p.carte) === atout) maxAtout = Math.max(maxAtout, force(p.carte, atout, dem)); });
+    var plusForts = atouts.filter(function (c) { return force(c, atout, dem) > maxAtout; });
+    if (dem === atout) {
+      if (memes.length) return plusForts.length ? plusForts : memes;
+      return main.slice();
+    }
+    if (memes.length) return memes;
+    if (equipe(gagnantPli(pli, atout)) === equipe(siege)) return main.slice();
+    if (!atouts.length) return main.slice();
+    if (maxAtout < 0) return atouts;
+    return plusForts.length ? plusForts : main.slice();
+  }
+  function trierMain(main, atout) {
+    var ordreC = { "♠": 0, "♥": 1, "♣": 2, "♦": 3 };
+    return main.slice().sort(function (a, b) {
+      if (coul(a) !== coul(b)) {
+        if (coul(a) === atout) return -1;
+        if (coul(b) === atout) return 1;
+        return ordreC[coul(a)] - ordreC[coul(b)];
       }
-    } else {
-      G.turn = (G.turn + 1) % 4;
-    }
-    return update();
-  }
-  let suit;
-  if (G.bidRound === 1 && a.take) suit = suitOf(G.turned);
-  else if (G.bidRound === 2 && SUITS.includes(a.suit) && a.suit !== suitOf(G.turned)) suit = a.suit;
-  else return;
-  takeTrump(seat, suit);
-  update();
-}
-
-function takeTrump(seat, suit) {
-  G.trump = suit;
-  G.taker = seat;
-  G.hands[seat].push(G.turned);
-  G.turned = null;
-  for (let k = 1; k <= 4; k++) {
-    const s = (G.dealer + k) % 4;
-    G.hands[s].push(...G.deck.splice(0, s === seat ? 2 : 3));
-  }
-  G.hands = G.hands.map(h => sortHand(h, suit));
-  for (let s = 0; s < 4; s++) {
-    if (G.hands[s].includes("K" + suit) && G.hands[s].includes("Q" + suit)) G.beloteSeat = s;
-  }
-  G.phase = "playing";
-  G.turn = (G.dealer + 1) % 4;
-  announce(`${G.seats[seat].name} prend à ${SUIT_SYM[suit]} ${SUIT_NAME[suit]}`);
-  say(`Atout : ${SUIT_NAME[suit]}. ${G.seats[G.turn].name} commence.`);
-}
-
-function doPlay(seat, card) {
-  if (G.phase !== "playing" || G.pause || G.turn !== seat) return;
-  const hand = G.hands[seat];
-  if (!hand.includes(card)) return;
-  if (!legalCards(hand, G.trick, G.trump, seat).includes(card)) return;
-  G.hands[seat] = hand.filter(c => c !== card);
-  G.trick.push({ seat, card });
-  if (seat === G.beloteSeat && suitOf(card) === G.trump && (rankOf(card) === "K" || rankOf(card) === "Q")) {
-    G.beloteCalls++;
-    announce(`${G.seats[seat].name} : ${G.beloteCalls === 1 ? "Belote !" : "Rebelote !"}`);
-  }
-  if (G.trick.length === 4) {
-    G.pause = true;
-    G.trickWin = trickWinner(G.trick, G.trump);
-    say(`${G.seats[G.trickWin].name} remporte le pli.`);
-    clearTimeout(trickTimer);
-    trickTimer = setTimeout(finishTrick, 1400);
-  } else {
-    G.turn = (G.turn + 1) % 4;
-  }
-  update();
-}
-
-function finishTrick() {
-  const w = G.trickWin;
-  const team = w % 2;
-  G.won[team].push(...G.trick.map(p => p.card));
-  G.tricksCount[team]++;
-  G.trick = [];
-  G.pause = false;
-  G.trickWin = null;
-  G.turn = w;
-  if (G.hands.every(h => h.length === 0)) endRound(w);
-  update();
-}
-
-function endRound(lastWinner) {
-  const pts = [0, 1].map(t => G.won[t].reduce((sum, c) => sum + points(c, G.trump), 0));
-  pts[lastWinner % 2] += 10;
-  const bel = [0, 0];
-  if (G.beloteSeat !== null) bel[G.beloteSeat % 2] = 20;
-  const tt = G.taker % 2, def = 1 - tt;
-  const add = [0, 0];
-  let result;
-  if (G.tricksCount[def] === 0) {
-    add[tt] = 252 + bel[tt]; add[def] = bel[def]; result = "Capot ! Tous les plis pour l'équipe qui a pris.";
-  } else if (pts[tt] + bel[tt] > pts[def] + bel[def]) {
-    add[tt] = pts[tt] + bel[tt]; add[def] = pts[def] + bel[def]; result = "Contrat réussi ✅";
-  } else {
-    add[def] = (G.tricksCount[tt] === 0 ? 252 : 162) + bel[def]; add[tt] = bel[tt];
-    result = "Dedans ! ❌ L'équipe qui a pris n'a pas fait assez de points.";
-  }
-  G.scores[0] += add[0];
-  G.scores[1] += add[1];
-  G.summary = { pts, bel, add, result, takerTeam: tt, taker: G.taker };
-  if (G.scores[0] >= G.target || G.scores[1] >= G.target) {
-    G.phase = "gameEnd";
-    G.winnerTeam = G.scores[0] >= G.scores[1] ? 0 : 1;
-  } else {
-    G.phase = "roundEnd";
-  }
-}
-
-function nextRound() {
-  if (G.phase === "gameEnd") startGame();
-  else if (G.phase === "roundEnd") startRound();
-  update();
-}
-
-/* Actions reçues (de soi-même ou d'un ami) */
-function handleAction(seat, a) {
-  if (!G || !a) return;
-  if (a.type === "bid") doBid(seat, a);
-  else if (a.type === "play") doPlay(seat, a.card);
-}
-
-/* =========================================================
-   3. ROBOTS
-   ========================================================= */
-function handValue(cards, trump) {
-  let v = 0;
-  for (const c of cards) {
-    const r = rankOf(c);
-    if (suitOf(c) === trump) v += ({ J: 4.5, "9": 3.5, A: 2, T: 1.5 })[r] || 1;
-    else if (r === "A") v += 1.5;
-    else if (r === "T") v += 0.5;
-  }
-  return v;
-}
-
-function botBid(seat) {
-  const hand = G.hands[seat];
-  if (G.bidRound === 1) {
-    const t = suitOf(G.turned);
-    return handValue([...hand, G.turned], t) >= 8.5 ? { take: true } : { pass: true };
-  }
-  let best = null, bestV = 0;
-  for (const s of SUITS) {
-    if (s === suitOf(G.turned)) continue;
-    const v = handValue(hand, s);
-    if (v > bestV) { bestV = v; best = s; }
-  }
-  return bestV >= 8.5 ? { suit: best } : { pass: true };
-}
-
-function botPlay(seat) {
-  const hand = G.hands[seat];
-  const trump = G.trump;
-  const legal = legalCards(hand, G.trick, trump, seat);
-  if (legal.length === 1) return legal[0];
-  const val = c => points(c, trump) * 10 + (suitOf(c) === trump ? 60 : 0) + PLAIN_ORDER.indexOf(rankOf(c));
-  const cheapest = arr => arr.slice().sort((a, b) => val(a) - val(b))[0];
-  const nonTrump = legal.filter(c => suitOf(c) !== trump);
-
-  if (G.trick.length === 0) {
-    if (G.taker % 2 === seat % 2 && legal.includes("J" + trump)) return "J" + trump;
-    const aces = nonTrump.filter(c => rankOf(c) === "A");
-    if (aces.length) return aces[0];
-    return nonTrump.length ? cheapest(nonTrump) : cheapest(legal);
+      var o = coul(a) === atout ? ORDRE_ATOUT : ORDRE_NORMAL;
+      return o.indexOf(rang(b)) - o.indexOf(rang(a));
+    });
   }
 
-  const winner = trickWinner(G.trick, trump);
-  if (winner === partnerOf(seat)) {
-    const pCard = G.trick.find(p => p.seat === winner).card;
-    const safe = G.trick.length === 3 || suitOf(pCard) === trump || rankOf(pCard) === "A";
-    if (safe && nonTrump.length) {
-      return nonTrump.slice().sort((a, b) => points(b, trump) - points(a, trump))[0];
-    }
-    return cheapest(legal);
+  /* ---------- État de la partie (chez l'hôte) ---------- */
+  var S = null, V = null;
+  var monSiege = 0, estHote = true, enLigne = false, codePartie = "";
+  var peer = null, connHote = null, connexions = [null, null, null, null];
+  var timerRobot = null;
+
+  function nouvelEtat(joueurs) {
+    return { phase: "salon", joueurs: joueurs, scores: [0, 0], donneur: Math.floor(Math.random() * 4),
+      mains: [[], [], [], []], paquet: [], retournee: null, tour: 0, nbPasse: 0, atout: null, preneur: null,
+      pli: [], gagnes: [[], []], plis: [0, 0], beloteSiege: null, beloteDite: 0, message: "", bilan: null };
   }
-  const winning = legal.filter(c => trickWinner([...G.trick, { seat, card: c }], trump) === seat);
-  if (winning.length) return cheapest(winning);
-  return cheapest(legal);
-}
 
-function scheduleBot() {
-  if (!isHost() || botTimer || !G) return;
-  if (!["bidding", "playing"].includes(G.phase) || G.pause) return;
-  if (!G.seats[G.turn].bot) return;
-  botTimer = setTimeout(() => {
-    botTimer = null;
-    if (!G || G.pause || !G.seats[G.turn].bot) return;
-    const s = G.turn;
-    if (G.phase === "bidding") doBid(s, botBid(s));
-    else if (G.phase === "playing") doPlay(s, botPlay(s));
-  }, 850);
-}
-
-/* =========================================================
-   4. VUE ENVOYÉE À CHAQUE JOUEUR (sans les cartes des autres)
-   ========================================================= */
-function viewFor(seat) {
-  const legal = (G.phase === "playing" && G.turn === seat && !G.pause)
-    ? legalCards(G.hands[seat], G.trick, G.trump, seat) : [];
-  return {
-    me: seat, phase: G.phase, code: roomCode, multi: role !== "solo",
-    seats: G.seats.map(s => ({ name: s.name, bot: s.bot, human: s.human, online: s.online })),
-    dealer: G.dealer, turn: G.turn, scores: G.scores, target: G.target,
-    hand: G.hands[seat] || [], counts: G.hands.map(h => h.length),
-    turned: G.turned, bidRound: G.bidRound, trump: G.trump, taker: G.taker,
-    trick: G.trick, pause: G.pause, trickWin: G.trickWin, legal,
-    announce: G.announce, announceId: G.announceId, log: G.log,
-    summary: G.summary, winnerTeam: G.winnerTeam
-  };
-}
-
-function update() {
-  if (!G) return;
-  for (const id in conns) {
-    const { conn, seat } = conns[id];
-    if (conn.open) {
-      try { conn.send({ t: "state", v: viewFor(seat) }); } catch (e) { /* ignoré */ }
-    }
+  function nouvelleDonne() {
+    S.donneur = (S.donneur + 1) % 4;
+    S.paquet = nouveauPaquet();
+    S.mains = [[], [], [], []];
+    for (var i = 0; i < 4; i++) S.mains[(S.donneur + 1 + i) % 4] = S.paquet.splice(0, 5);
+    S.retournee = S.paquet.pop();
+    S.phase = "enchere1"; S.tour = (S.donneur + 1) % 4; S.nbPasse = 0;
+    S.atout = null; S.preneur = null; S.pli = []; S.gagnes = [[], []]; S.plis = [0, 0];
+    S.beloteSiege = null; S.beloteDite = 0; S.bilan = null;
+    S.message = S.joueurs[S.donneur].nom + " distribue.";
   }
-  view = viewFor(mySeat);
-  render();
-  scheduleBot();
-}
 
-/* =========================================================
-   5. MULTIJOUEUR (PeerJS, pair-à-pair)
-   ========================================================= */
-function loadPeerLib() {
-  if (window.Peer) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error("lib"));
-    document.head.appendChild(s);
-  });
-}
-
-function genCode() {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let c = "";
-  for (let i = 0; i < 5; i++) c += chars[Math.floor(Math.random() * chars.length)];
-  return c;
-}
-
-async function createRoom(attempt = 0) {
-  try { await loadPeerLib(); } catch (e) { return menuError("Impossible de charger le module multijoueur. Vérifiez votre connexion Internet."); }
-  setBusy(true);
-  roomCode = genCode();
-  peer = new Peer(PEER_PREFIX + roomCode);
-  peer.on("open", () => {
-    setBusy(false);
-    role = "host";
-    mySeat = 0;
-    G = newGame();
-    update();
-  });
-  peer.on("connection", conn => {
-    conn.on("data", msg => onHostData(conn, msg));
-    conn.on("close", () => onClientLeft(conn.peer));
-    conn.on("error", () => onClientLeft(conn.peer));
-  });
-  peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) { /* ignoré */ } });
-  peer.on("error", err => {
-    if (err.type === "unavailable-id" && attempt < 3) {
-      peer.destroy();
-      return createRoom(attempt + 1);
-    }
-    if (!G) {
-      setBusy(false);
-      menuError("Impossible de créer la partie (" + err.type + "). Réessayez dans un instant.");
-    }
-  });
-}
-
-function onHostData(conn, msg) {
-  if (!msg || typeof msg !== "object") return;
-  if (msg.t === "join") {
-    const name = cleanName(msg.name);
-    let seat = -1;
-    if (G.phase === "lobby") {
-      seat = G.seats.findIndex((s, i) => i > 0 && !s.human);
-    } else {
-      seat = G.seats.findIndex(s => s.human && !s.online && s.name.toLowerCase() === name.toLowerCase());
-      if (seat === -1) seat = G.seats.findIndex((s, i) => i > 0 && s.bot);
-    }
-    if (seat === -1) {
-      conn.send({ t: "error", m: "La table est complète (4 joueurs maximum)." });
-      setTimeout(() => conn.close(), 500);
+  function encherir(siege, choix) {
+    if (S.phase !== "enchere1" && S.phase !== "enchere2") return;
+    if (siege !== S.tour) return;
+    var nom = S.joueurs[siege].nom;
+    if (choix === "passe") {
+      S.nbPasse++;
+      S.message = nom + " passe.";
+      if (S.nbPasse >= 4) {
+        if (S.phase === "enchere1") {
+          S.phase = "enchere2"; S.nbPasse = 0; S.tour = (S.donneur + 1) % 4;
+          S.message = "Deuxième tour : on peut choisir une autre couleur.";
+        } else {
+          S.message = "Tout le monde a passé : nouvelle donne.";
+          S.phase = "pause";
+          etape();
+          setTimeout(function () { if (S && S.phase === "pause") { nouvelleDonne(); etape(); } }, 1600);
+          return;
+        }
+      } else {
+        S.tour = (S.tour + 1) % 4;
+      }
+      etape();
       return;
     }
-    G.seats[seat] = { name, human: true, bot: false, online: true, peer: conn.peer };
-    conns[conn.peer] = { conn, seat };
-    conn.send({ t: "welcome", seat });
-    if (G.phase !== "lobby") announce(`${name} rejoint la partie`);
-    update();
-  } else if (msg.t === "action") {
-    const c = conns[conn.peer];
-    if (c) handleAction(c.seat, msg.a);
-  }
-}
-
-function onClientLeft(peerId) {
-  const c = conns[peerId];
-  if (!c || !G) return;
-  delete conns[peerId];
-  const s = G.seats[c.seat];
-  if (G.phase === "lobby") {
-    G.seats[c.seat] = botSeat(c.seat);
-  } else {
-    s.online = false;
-    s.bot = true;
-    announce(`${s.name} est déconnecté : un robot le remplace`);
-  }
-  update();
-}
-
-async function joinRoom(code) {
-  try { await loadPeerLib(); } catch (e) { return menuError("Impossible de charger le module multijoueur. Vérifiez votre connexion Internet."); }
-  setBusy(true);
-  roomCode = code;
-  peer = new Peer();
-  let opened = false;
-  const failTimer = setTimeout(() => {
-    if (!opened) failJoin("Partie introuvable. Vérifiez le code, et demandez à l'hôte de garder sa page ouverte.");
-  }, 15000);
-  peer.on("open", () => {
-    hostConn = peer.connect(PEER_PREFIX + code, { reliable: true });
-    hostConn.on("open", () => {
-      opened = true;
-      clearTimeout(failTimer);
-      hostConn.send({ t: "join", name: myName });
-    });
-    hostConn.on("data", msg => {
-      if (!msg) return;
-      if (msg.t === "welcome") { role = "client"; mySeat = msg.seat; setBusy(false); }
-      else if (msg.t === "state") { view = msg.v; render(); }
-      else if (msg.t === "error") { failJoin(msg.m); }
-    });
-    hostConn.on("close", () => {
-      if (role === "client") lostHost();
-    });
-  });
-  peer.on("error", err => {
-    clearTimeout(failTimer);
-    if (err.type === "peer-unavailable") failJoin("Aucune partie avec ce code. Vérifiez le code, ou demandez à l'hôte d'en créer une nouvelle.");
-    else if (role === "client") lostHost();
-    else failJoin("Connexion impossible (" + err.type + "). Le réseau bloque peut-être les parties en ligne : essayez un autre Wi-Fi.");
-  });
-}
-
-function failJoin(m) {
-  setBusy(false);
-  role = null;
-  if (peer) { try { peer.destroy(); } catch (e) { /* ignoré */ } peer = null; }
-  show("menu");
-  menuError(m);
-}
-function lostHost() {
-  role = null;
-  view = null;
-  if (peer) { try { peer.destroy(); } catch (e) { /* ignoré */ } peer = null; }
-  document.getElementById("overlay").classList.add("hidden");
-  show("menu");
-  menuError("La connexion avec l'hôte est perdue. La partie est terminée.");
-}
-
-/* =========================================================
-   6. AFFICHAGE
-   ========================================================= */
-const $ = id => document.getElementById(id);
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
-}
-function cleanName(n) {
-  const s = String(n || "").replace(/[<>]/g, "").trim().slice(0, 16);
-  return s || "Joueur";
-}
-function show(id) {
-  for (const s of ["menu", "lobby", "game"]) $(s).classList.toggle("hidden", s !== id);
-}
-function menuError(m) {
-  const e = $("menuError");
-  e.textContent = m;
-  e.classList.remove("hidden");
-  window.scrollTo(0, 0);
-}
-function setBusy(b) {
-  for (const id of ["soloBtn", "createBtn", "joinBtn"]) $(id).disabled = b;
-  $("createBtn").textContent = b ? "Connexion…" : "Créer une partie privée";
-}
-let toastTimer = null;
-function toast(m) {
-  const t = $("toast");
-  t.textContent = m;
-  t.classList.remove("hidden");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.add("hidden"), 2200);
-}
-
-function cardLabel(c) {
-  const r = rankOf(c);
-  const names = { J: "Valet", Q: "Dame", K: "Roi", A: "As", T: "10" };
-  return `${names[r] || r} de ${SUIT_NAME[suitOf(c)]}`;
-}
-function cardHTML(c, opts = {}) {
-  const red = suitOf(c) === "H" || suitOf(c) === "D";
-  const cls = ["card", red ? "red" : "", opts.trump ? "trump" : "", opts.extra || ""].join(" ");
-  const tag = opts.button ? "button" : "div";
-  const attrs = opts.button
-    ? `data-card="${c}" ${opts.disabled ? 'disabled aria-disabled="true"' : ""} aria-label="${cardLabel(c)}"`
-    : `role="img" aria-label="${cardLabel(c)}"`;
-  return `<${tag} class="${cls}" ${attrs}>
-    <span class="corner">${RANK_LABEL[rankOf(c)]}<br>${SUIT_SYM[suitOf(c)]}</span>
-    <span class="big">${SUIT_SYM[suitOf(c)]}</span></${tag}>`;
-}
-
-function render() {
-  const v = view;
-  if (!v) return;
-  if (v.announceId !== lastAnnounceId) {
-    if (v.announce && lastAnnounceId !== 0) toast(v.announce);
-    else if (v.announce && v.announceId > 0) toast(v.announce);
-    lastAnnounceId = v.announceId;
-  }
-  if (v.phase === "lobby") { renderLobby(v); show("lobby"); return; }
-  show("game");
-  renderGame(v);
-}
-
-function renderLobby(v) {
-  $("lobbyCode").textContent = v.code;
-  $("lobbySeats").innerHTML = v.seats.map((s, i) => `
-    <div class="seat-card ${i % 2 ? "" : "t1"}">
-      <small>Place ${i + 1} · Équipe ${i % 2 ? "🟪" : "🟦"}</small>
-      <strong>${s.human ? "👤 " + esc(s.name) : "🤖 Place libre (robot)"}</strong>
-      ${i === v.me ? " <small>(vous)</small>" : ""}${i === 0 ? " <small>(hôte)</small>" : ""}
-    </div>`).join("");
-  $("lobbyHostPanel").classList.toggle("hidden", role !== "host");
-  $("lobbyWait").classList.toggle("hidden", role === "host");
-}
-
-function renderGame(v) {
-  const me = v.me;
-  const myTeam = me % 2;
-  const posName = ["bottom", "right", "top", "left"];
-  const rel = s => posName[(s - me + 4) % 4];
-
-  $("gameCode").textContent = v.multi ? `Code : ${v.code}` : "Partie contre les robots";
-  $("scoreLine").innerHTML =
-    `<span class="us">Nous ${v.scores[myTeam]}</span> · <span class="them">Eux ${v.scores[1 - myTeam]}</span> <span class="muted">/ ${v.target}</span>`;
-  $("trumpLine").textContent = v.trump
-    ? `Atout : ${SUIT_SYM[v.trump]} ${SUIT_NAME[v.trump]} (pris par ${v.seats[v.taker].name})`
-    : "Atout : pas encore choisi";
-
-  // Joueurs autour de la table
-  for (let s = 0; s < 4; s++) {
-    const p = v.seats[s];
-    const badges = [];
-    if (s === v.dealer) badges.push("🂠 Donneur");
-    if (s === v.taker) badges.push("⭐ A pris");
-    if (p.human && !p.online) badges.push("📴 Déconnecté");
-    if (s % 2 === myTeam && s !== me) badges.push("🤝 Partenaire");
-    const isTurn = v.turn === s && (v.phase === "bidding" || v.phase === "playing") && !v.pause;
-    const backs = s === me ? "" : `<div class="backs" aria-label="${v.counts[s]} cartes">${'<span class="back"></span>'.repeat(v.counts[s])}</div>`;
-    $("pos-" + rel(s)).innerHTML = `
-      <div class="player-tag ${isTurn ? "turn" : ""}">
-        ${p.bot ? "🤖" : "👤"} ${esc(p.name)}${s === me ? " (vous)" : ""}
-        <div class="badges">${badges.join(" · ")}</div>
-      </div>${backs}`;
+    if (COULEURS.indexOf(choix) < 0) return;
+    if (S.phase === "enchere1" && choix !== coul(S.retournee)) return;
+    if (S.phase === "enchere2" && choix === coul(S.retournee)) return;
+    S.atout = choix; S.preneur = siege;
+    S.mains[siege].push(S.retournee);
+    for (var i = 0; i < 4; i++) {
+      var s = (S.donneur + 1 + i) % 4;
+      S.mains[s] = S.mains[s].concat(S.paquet.splice(0, s === siege ? 2 : 3));
+    }
+    S.retournee = null;
+    for (var j = 0; j < 4; j++) {
+      if (S.mains[j].indexOf("K" + choix) >= 0 && S.mains[j].indexOf("Q" + choix) >= 0) S.beloteSiege = j;
+    }
+    S.phase = "jeu"; S.tour = (S.donneur + 1) % 4;
+    S.message = nom + " prend à " + NOMS_COUL[choix] + " " + choix + ".";
+    etape();
   }
 
-  // Centre de la table
-  let center = "";
-  for (const p of v.trick) {
-    const glow = v.pause && v.trickWin === p.seat ? "winner-glow" : "";
-    center += `<div class="slot ${rel(p.seat)} ${glow}">${cardHTML(p.card, { trump: suitOf(p.card) === v.trump })}</div>`;
+  function jouer(siege, carte) {
+    if (S.phase !== "jeu" || siege !== S.tour) return;
+    var main = S.mains[siege];
+    if (main.indexOf(carte) < 0) return;
+    if (cartesJouables(main, S.pli, S.atout, siege).indexOf(carte) < 0) return;
+    main.splice(main.indexOf(carte), 1);
+    S.pli.push({ siege: siege, carte: carte });
+    S.message = "";
+    if (siege === S.beloteSiege && coul(carte) === S.atout && (rang(carte) === "K" || rang(carte) === "Q")) {
+      S.beloteDite++;
+      S.message = S.joueurs[siege].nom + (S.beloteDite === 1 ? " : « Belote ! »" : " : « Rebelote ! »");
+    }
+    if (S.pli.length < 4) { S.tour = (S.tour + 1) % 4; etape(); return; }
+    var g = gagnantPli(S.pli, S.atout);
+    S.phase = "finPli"; S.tour = g;
+    S.message = (S.message ? S.message + " — " : "") + S.joueurs[g].nom + " remporte le pli.";
+    etape();
+    setTimeout(ramasser, 1500);
   }
-  if (v.phase === "bidding" && v.turned) {
-    center += `<div class="slot mid">${cardHTML(v.turned)}<div>Carte retournée</div></div>`;
-  }
-  $("center").innerHTML = center;
 
-  // Statut
-  let status = "";
-  if (v.phase === "bidding") {
-    status = v.turn === me ? "À vous de choisir !" : `${v.seats[v.turn].name} réfléchit…`;
-  } else if (v.phase === "playing") {
-    status = v.pause ? "" : (v.turn === me ? "À vous de jouer : touchez une carte en surbrillance." : `${v.seats[v.turn].name} joue…`);
+  function ramasser() {
+    if (!S || S.phase !== "finPli") return;
+    var e = equipe(S.tour);
+    S.pli.forEach(function (p) { S.gagnes[e].push(p.carte); });
+    S.plis[e]++;
+    S.pli = [];
+    if (S.mains[0].length === 0) { finManche(e); return; }
+    S.phase = "jeu"; S.message = "";
+    etape();
   }
-  $("status").textContent = status;
-  $("log").textContent = v.log || "";
 
-  // Enchères
-  let bid = "";
-  if (v.phase === "bidding" && v.turn === me && v.turned) {
-    const ts = suitOf(v.turned);
-    if (v.bidRound === 1) {
-      bid = `<div class="bidbox"><strong>1er tour</strong> : prendre ${SUIT_SYM[ts]} ${SUIT_NAME[ts]} comme atout ?
-        <div class="row">
-          <button class="btn turquoise" data-bid="take">Prendre ${SUIT_SYM[ts]}</button>
-          <button class="btn ghost" data-bid="pass">Passer</button>
-        </div></div>`;
+  function finManche(der) {
+    var pts = [0, 0];
+    for (var e = 0; e < 2; e++) S.gagnes[e].forEach(function (c) { pts[e] += points(c, S.atout); });
+    pts[der] += 10;
+    var bel = [0, 0];
+    if (S.beloteSiege !== null) bel[equipe(S.beloteSiege)] = 20;
+    var P = equipe(S.preneur), D = 1 - P, res = [0, 0], txt;
+    var nomP = S.joueurs[S.preneur].nom;
+    if (S.plis[P] === 8) { res[P] = 252 + bel[P]; res[D] = bel[D]; txt = "Capot ! L'équipe de " + nomP + " fait tous les plis."; }
+    else if (S.plis[D] === 8) { res[D] = 252 + bel[D]; res[P] = bel[P]; txt = "Capot pour la défense : " + nomP + " est dedans !"; }
+    else if (pts[P] + bel[P] > pts[D] + bel[D]) { res[P] = pts[P] + bel[P]; res[D] = pts[D] + bel[D]; txt = "Contrat réussi pour " + nomP + " !"; }
+    else { res[P] = bel[P]; res[D] = 162 + bel[D]; txt = nomP + " est dedans !"; }
+    S.scores[0] += res[0]; S.scores[1] += res[1];
+    S.bilan = { texte: txt, pts: pts, res: res, belote: S.beloteSiege === null ? null : equipe(S.beloteSiege) };
+    if (S.scores[0] >= BUT || S.scores[1] >= BUT) {
+      S.phase = "finPartie";
+      S.bilan.gagnante = S.scores[0] === S.scores[1] ? -1 : (S.scores[0] > S.scores[1] ? 0 : 1);
     } else {
-      bid = `<div class="bidbox"><strong>2e tour</strong> : choisissez une autre couleur d'atout, ou passez.
-        <div class="row">
-          ${SUITS.filter(s => s !== ts).map(s => `<button class="btn" data-bid="${s}">${SUIT_SYM[s]} ${SUIT_NAME[s]}</button>`).join("")}
-          <button class="btn ghost" data-bid="pass">Passer</button>
-        </div></div>`;
+      S.phase = "finManche";
+    }
+    S.message = "";
+    etape();
+  }
+
+  function continuer() {
+    if (S.phase === "finPartie") { S.scores = [0, 0]; nouvelleDonne(); etape(); }
+    else if (S.phase === "finManche") { nouvelleDonne(); etape(); }
+  }
+
+  /* ---------- Robots ---------- */
+  function forceMain(main, c) {
+    var f = 0;
+    main.forEach(function (x) {
+      if (coul(x) === c) { var r = rang(x); f += r === "J" ? 3 : r === "9" ? 2 : r === "A" ? 1.2 : 0.6; }
+      else if (rang(x) === "A") f += 0.7;
+    });
+    return f;
+  }
+  function choixRobot(s) {
+    var main = S.mains[s];
+    if (S.phase === "enchere1") {
+      var c = coul(S.retournee);
+      return forceMain(main.concat([S.retournee]), c) >= 5 ? c : "passe";
+    }
+    var best = "passe", bf = 0;
+    COULEURS.forEach(function (c2) {
+      if (c2 === coul(S.retournee)) return;
+      var f = forceMain(main, c2);
+      if (f > bf) { bf = f; best = c2; }
+    });
+    return bf >= 5 ? best : "passe";
+  }
+  function carteRobot(s) {
+    var at = S.atout;
+    var ok = cartesJouables(S.mains[s], S.pli, at, s);
+    ok.sort(function (a, b) { return (points(a, at) - points(b, at)) || (force(a, at, coul(a)) - force(b, at, coul(b))); });
+    if (S.pli.length === 0) {
+      var fortes = ok.filter(function (c) { return (coul(c) === at && rang(c) === "J") || (coul(c) !== at && rang(c) === "A"); });
+      return fortes.length ? fortes[0] : ok[0];
+    }
+    var dem = coul(S.pli[0].carte), g = gagnantPli(S.pli, at);
+    if (equipe(g) === equipe(s)) {
+      if (S.pli.length === 3) {
+        var nonAtout = ok.filter(function (c) { return coul(c) !== at; });
+        if (nonAtout.length) return nonAtout[nonAtout.length - 1];
+      }
+      return ok[0];
+    }
+    var meilleure = S.pli.filter(function (p) { return p.siege === g; })[0].carte;
+    var gagnantes = ok.filter(function (c) { return force(c, at, dem) > force(meilleure, at, dem); });
+    if (gagnantes.length) {
+      gagnantes.sort(function (a, b) { return force(a, at, dem) - force(b, at, dem); });
+      return gagnantes[0];
+    }
+    return ok[0];
+  }
+  function actionRobot() {
+    if (!S) return;
+    var s = S.tour, p = S.joueurs[s];
+    if (!p || p.type !== "robot") return;
+    if (S.phase === "enchere1" || S.phase === "enchere2") encherir(s, choixRobot(s));
+    else if (S.phase === "jeu") jouer(s, carteRobot(s));
+  }
+
+  /* ---------- Diffusion ---------- */
+  function vuePour(siege) {
+    return {
+      phase: S.phase, siege: siege, code: codePartie, enLigne: enLigne,
+      joueurs: S.joueurs.map(function (p) { return p ? { nom: p.nom, type: p.type } : null; }),
+      main: trierMain(S.mains[siege], S.atout),
+      nbCartes: S.mains.map(function (m) { return m.length; }),
+      retournee: S.retournee, atout: S.atout, preneur: S.preneur, tour: S.tour, donneur: S.donneur,
+      pli: S.pli.slice(), scores: S.scores.slice(), message: S.message, bilan: S.bilan,
+      jouables: (S.phase === "jeu" && S.tour === siege) ? cartesJouables(S.mains[siege], S.pli, S.atout, siege) : []
+    };
+  }
+  function diffuser() {
+    afficher(vuePour(monSiege));
+    for (var s = 1; s < 4; s++) {
+      var c = connexions[s];
+      if (c && c.open) { try { c.send({ t: "vue", vue: vuePour(s) }); } catch (e) {} }
     }
   }
-  $("bidBox").innerHTML = bid;
+  function etape() {
+    diffuser();
+    clearTimeout(timerRobot);
+    if ((S.phase === "enchere1" || S.phase === "enchere2" || S.phase === "jeu") && S.joueurs[S.tour] && S.joueurs[S.tour].type === "robot") {
+      timerRobot = setTimeout(actionRobot, 800);
+    }
+  }
+  function traiter(siege, m) {
+    if (!S || !m) return;
+    if (m.t === "enchere") encherir(siege, m.choix);
+    else if (m.t === "jouer") jouer(siege, m.carte);
+    else if (m.t === "continuer" && siege === 0) continuer();
+  }
+  function action(m) {
+    if (estHote) { traiter(monSiege, m); }
+    else if (connHote && connHote.open) { connHote.send(m); }
+    else { montrerErreur("Pas de connexion avec l'hôte."); }
+  }
 
-  // Ma main
-  const myTurnPlay = v.phase === "playing" && v.turn === me && !v.pause;
-  const hand = $("hand");
-  hand.classList.toggle("my-turn", myTurnPlay);
-  hand.innerHTML = v.hand.map(c => {
-    const ok = myTurnPlay && v.legal.includes(c);
-    return cardHTML(c, {
-      button: true, disabled: !ok, trump: suitOf(c) === v.trump,
-      extra: ok ? "playable" : (myTurnPlay ? "dim" : "")
+  /* ---------- Affichage ---------- */
+  function montrer(id) {
+    ["ecranMenu", "ecranSalon", "ecranJeu"].forEach(function (e) { $(e).classList.toggle("cache", e !== id); });
+  }
+  function elCarte(c, tag) {
+    var e = document.createElement(tag || "div");
+    e.className = "carte" + ((coul(c) === "♥" || coul(c) === "♦") ? " rouge" : "");
+    var a = document.createElement("span"); a.textContent = AFF[rang(c)] || rang(c);
+    var b = document.createElement("span"); b.textContent = coul(c);
+    e.appendChild(a); e.appendChild(b);
+    e.setAttribute("aria-label", nomCarte(c));
+    return e;
+  }
+  function ajouterBtn(parent, texte, classe, fn) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = classe; b.textContent = texte;
+    b.addEventListener("click", fn);
+    parent.appendChild(b);
+    return b;
+  }
+  function ajouterTexte(parent, tag, texte) {
+    var e = document.createElement(tag); e.textContent = texte; parent.appendChild(e); return e;
+  }
+
+  function afficherSalon(v) {
+    $("codeAffiche").textContent = v.code;
+    var ul = $("listeJoueurs"); ul.innerHTML = "";
+    v.joueurs.forEach(function (p, i) {
+      var li = document.createElement("li");
+      li.textContent = "Place " + (i + 1) + " (équipe " + (i % 2 === 0 ? "A" : "B") + ") : " +
+        (p ? p.nom + (i === 0 ? " 👑 hôte" : "") : "libre (un robot jouera)");
+      ul.appendChild(li);
     });
-  }).join("");
-
-  renderOverlay(v);
-}
-
-function renderOverlay(v) {
-  const o = $("overlay");
-  if (v.phase !== "roundEnd" && v.phase !== "gameEnd") { o.classList.add("hidden"); o.innerHTML = ""; return; }
-  const myTeam = v.me % 2;
-  const sm = v.summary;
-  const row = (label, t) => `<tr><td>${label}</td><td>${sm.pts[t]}</td><td>${sm.bel[t] ? "+20" : "–"}</td><td><strong>+${sm.add[t]}</strong></td><td>${v.scores[t]}</td></tr>`;
-  const hostBtn = isHost()
-    ? `<button class="btn" id="nextBtn">${v.phase === "gameEnd" ? "🔄 Nouvelle partie" : "▶ Manche suivante"}</button>`
-    : `<p class="muted">⏳ En attente de l'hôte…</p>`;
-  let title = "Fin de la manche";
-  if (v.phase === "gameEnd") title = v.winnerTeam === myTeam ? "🏆 Victoire !" : "😢 Défaite…";
-  o.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <h2 id="modalTitle">${title}</h2>
-      <p>${sm.result}</p>
-      <p class="muted">${esc(v.seats[sm.taker].name)} avait pris (${sm.takerTeam === myTeam ? "votre équipe" : "l'équipe adverse"}).</p>
-      <table>
-        <tr><th></th><th>Plis</th><th>Belote</th><th>Marqué</th><th>Total</th></tr>
-        ${row("Nous", myTeam)}${row("Eux", 1 - myTeam)}
-      </table>
-      ${hostBtn}
-    </div>`;
-  o.classList.remove("hidden");
-  const nb = $("nextBtn");
-  if (nb) { nb.onclick = () => nextRound(); nb.focus(); }
-}
-
-/* =========================================================
-   7. BOUTONS ET ÉVÉNEMENTS
-   ========================================================= */
-function sendAction(a) {
-  if (isHost()) handleAction(mySeat, a);
-  else if (hostConn && hostConn.open) hostConn.send({ t: "action", a });
-}
-
-function readName() {
-  const n = cleanName($("nameInput").value);
-  $("nameInput").value = n === "Joueur" && !$("nameInput").value.trim() ? "" : n;
-  myName = n;
-  try { localStorage.setItem("belote-name", n); } catch (e) { /* ignoré */ }
-  $("menuError").classList.add("hidden");
-  return n;
-}
-
-$("soloBtn").onclick = () => {
-  readName();
-  role = "solo";
-  mySeat = 0;
-  roomCode = "";
-  G = newGame();
-  startGame();
-  update();
-};
-$("createBtn").onclick = () => { readName(); createRoom(); };
-$("joinBtn").onclick = () => {
-  readName();
-  const code = $("codeInput").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  if (code.length !== 5) return menuError("Le code doit contenir 5 caractères (lettres et chiffres).");
-  joinRoom(code);
-};
-$("codeInput").addEventListener("keydown", e => { if (e.key === "Enter") $("joinBtn").click(); });
-
-$("startBtn").onclick = () => {
-  if (role !== "host" || G.phase !== "lobby") return;
-  G.target = Number($("targetSelect").value) || 1000;
-  startGame();
-  update();
-};
-
-function shareLink() {
-  return location.origin + location.pathname + "?code=" + roomCode;
-}
-$("shareBtn").onclick = async () => {
-  const data = { title: "Belote – GameHub", text: `Rejoins ma partie de belote ! Code : ${roomCode}`, url: shareLink() };
-  if (navigator.share) {
-    try { await navigator.share(data); } catch (e) { /* partage annulé */ }
-  } else {
-    copyText(`${data.text} ${data.url}`, "Lien copié !");
+    $("btnLancer").classList.toggle("cache", !estHote);
+    $("salonInfo").textContent = estHote
+      ? "Envoyez le code à vos amis. Les places 1 et 3 jouent ensemble contre les places 2 et 4."
+      : "Vous êtes connecté! En attente que l'hôte lance la partie…";
   }
-};
-$("copyCodeBtn").onclick = () => copyText(roomCode, "Code copié !");
-function copyText(t, okMsg) {
-  if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast(okMsg), () => toast("Code : " + roomCode));
-  else toast("Code : " + roomCode);
-}
 
-document.querySelectorAll("[data-quit]").forEach(b => {
-  b.onclick = () => {
-    const msg = role === "host"
-      ? "Quitter la partie ? Elle s'arrêtera aussi pour vos amis."
-      : "Quitter la partie ?";
-    if (confirm(msg)) location.href = location.pathname;
-  };
-});
+  function afficher(v) {
+    V = v;
+    if (v.phase === "salon") { montrer("ecranSalon"); afficherSalon(v); return; }
+    montrer("ecranJeu");
+    var me = v.siege, nous = equipe(me);
+    $("sNous").textContent = "Nous : " + v.scores[nous];
+    $("sEux").textContent = "Eux : " + v.scores[1 - nous];
+    $("sAtout").textContent = v.atout
+      ? "Atout : " + v.atout + " " + NOMS_COUL[v.atout] + (v.preneur !== null ? " (" + v.joueurs[v.preneur].nom + ")" : "")
+      : (v.retournee ? "Retournée : " + nomCarte(v.retournee) : "Atout : —");
 
-$("bidBox").addEventListener("click", e => {
-  const b = e.target.closest("[data-bid]");
-  if (!b) return;
-  const v = b.dataset.bid;
-  if (v === "pass") sendAction({ type: "bid", pass: true });
-  else if (v === "take") sendAction({ type: "bid", take: true });
-  else sendAction({ type: "bid", suit: v });
-});
+    var actif = v.phase === "enchere1" || v.phase === "enchere2" || v.phase === "jeu";
+    for (var s = 0; s < 4; s++) {
+      var rel = (s - me + 4) % 4, el = $(POS[rel]), p = v.joueurs[s] || { nom: "?", type: "" };
+      var nom = rel === 0 ? "Vous (" + p.nom + ")" : p.nom;
+      if (rel === 2) nom += " · partenaire";
+      el.textContent = nom + (p.type === "robot" ? " 🤖" : "") + (s === v.donneur ? " · donne" : "") +
+        "\n" + v.nbCartes[s] + " carte" + (v.nbCartes[s] > 1 ? "s" : "");
+      el.classList.toggle("actif", actif && v.tour === s);
+    }
 
-$("hand").addEventListener("click", e => {
-  const b = e.target.closest("[data-card]");
-  if (!b || b.disabled) return;
-  sendAction({ type: "play", card: b.dataset.card });
-});
+    var centre = $("centre"); centre.innerHTML = "";
+    var cells = [];
+    for (var i = 0; i < 9; i++) { cells.push(document.createElement("div")); centre.appendChild(cells[i]); }
+    v.pli.forEach(function (pl) { var r = (pl.siege - me + 4) % 4; cells[[7, 5, 1, 3][r]].appendChild(elCarte(pl.carte)); });
+    if (v.retournee) cells[4].appendChild(elCarte(v.retournee));
 
-window.addEventListener("beforeunload", e => {
-  if (role === "host" && G && G.phase !== "lobby") { e.preventDefault(); e.returnValue = ""; }
-});
+    var tourTxt = "";
+    if (actif) {
+      if (v.tour === me) tourTxt = v.phase === "jeu" ? "À vous de jouer !" : "À vous de parler !";
+      else tourTxt = "Au tour de " + v.joueurs[v.tour].nom + "…";
+    }
+    $("message").textContent = [v.message, tourTxt].filter(Boolean).join(" — ");
 
-/* Démarrage : nom mémorisé et code présent dans le lien */
-(function init() {
-  try { $("nameInput").value = localStorage.getItem("belote-name") || ""; } catch (e) { /* ignoré */ }
-  const code = new URLSearchParams(location.search).get("code");
-  if (code) {
-    $("codeInput").value = code.toUpperCase().slice(0, 5);
-    toast("Code reçu ! Entrez votre prénom puis touchez « Rejoindre ».");
+    var en = $("encheres"); en.innerHTML = "";
+    var parler = (v.phase === "enchere1" || v.phase === "enchere2") && v.tour === me && v.retournee;
+    en.classList.toggle("cache", !parler);
+    if (parler) {
+      var cr = coul(v.retournee);
+      if (v.phase === "enchere1") {
+        ajouterBtn(en, "Prendre à " + NOMS_COUL[cr] + " " + cr, "btn t", function () { action({ t: "enchere", choix: cr }); });
+      } else {
+        COULEURS.forEach(function (c) {
+          if (c === cr) return;
+          ajouterBtn(en, "Atout " + c + " " + NOMS_COUL[c], "btn v", function () { action({ t: "enchere", choix: c }); });
+        });
+      }
+      ajouterBtn(en, "Passer", "btn", function () { action({ t: "enchere", choix: "passe" }); });
+    }
+
+    var bl = $("bilan");
+    if ((v.phase === "finManche" || v.phase === "finPartie") && v.bilan) {
+      bl.classList.remove("cache"); bl.innerHTML = "";
+      var b = v.bilan;
+      ajouterTexte(bl, "h3", b.texte);
+      ajouterTexte(bl, "p", "Points des cartes (avec 10 de der) — Nous : " + b.pts[nous] + " · Eux : " + b.pts[1 - nous]);
+      if (b.belote !== null) ajouterTexte(bl, "p", "Belote-Rebelote (+20) pour " + (b.belote === nous ? "nous" : "eux") + ".");
+      ajouterTexte(bl, "p", "Marqué cette manche — Nous : +" + b.res[nous] + " · Eux : +" + b.res[1 - nous]);
+      if (v.phase === "finPartie") {
+        ajouterTexte(bl, "h3", b.gagnante === -1 ? "Égalité !" : (b.gagnante === nous ? "🏆 Votre équipe gagne la partie !" : "Perdu… l'autre équipe gagne la partie."));
+      }
+      var row = document.createElement("div"); row.className = "row";
+      if (estHote) ajouterBtn(row, v.phase === "finPartie" ? "Nouvelle partie" : "Manche suivante", "btn t", function () { action({ t: "continuer" }); });
+      else ajouterTexte(row, "p", "En attente de l'hôte pour continuer…");
+      bl.appendChild(row);
+    } else {
+      bl.classList.add("cache");
+    }
+
+    var mainEl = $("main"); mainEl.innerHTML = "";
+    var monTour = v.phase === "jeu" && v.tour === me;
+    v.main.forEach(function (c) {
+      var btn = elCarte(c, "button");
+      btn.type = "button";
+      var ok = monTour && v.jouables.indexOf(c) >= 0;
+      btn.disabled = !ok;
+      if (ok) btn.classList.add("jouable");
+      else if (v.phase === "jeu") btn.classList.add("grise");
+      btn.addEventListener("click", function () { action({ t: "jouer", carte: c }); });
+      mainEl.appendChild(btn);
+    });
   }
+
+  /* ---------- Démarrage ---------- */
+  function nomJoueur() {
+    var n = $("nom").value.trim().slice(0, 15) || "Joueur";
+    try { localStorage.setItem("belote-nom", n); } catch (e) {}
+    return n;
+  }
+
+  function jouerSeul() {
+    cacherErreur();
+    estHote = true; enLigne = false; monSiege = 0; codePartie = "";
+    S = nouvelEtat([
+      { nom: nomJoueur(), type: "local" },
+      { nom: "Robot Léo", type: "robot" },
+      { nom: "Robot Mia", type: "robot" },
+      { nom: "Robot Tom", type: "robot" }
+    ]);
+    nouvelleDonne();
+    etape();
+  }
+
+  function chargerPeerJS(ok) {
+    if (window.Peer) { ok(); return; }
+    var s = document.createElement("script");
+    s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+    s.onload = function () { if (window.Peer) ok(); else montrerErreur("Le module multijoueur n'a pas pu démarrer."); };
+    s.onerror = function () { info(""); montrerErreur("Impossible de charger le module multijoueur. Vérifiez votre connexion Internet. Le mode « Jouer seul » fonctionne quand même."); };
+    document.head.appendChild(s);
+  }
+
+  function genererCode() {
+    var L = "ABCDEFGHJKMNPQRSTUVWXYZ", c = "";
+    for (var i = 0; i < 5; i++) c += L[Math.floor(Math.random() * L.length)];
+    return c;
+  }
+
+  function creerPartie() {
+    cacherErreur();
+    var nom = nomJoueur();
+    info("Création de la partie…");
+    chargerPeerJS(function () {
+      estHote = true; enLigne = true; monSiege = 0;
+      codePartie = genererCode();
+      S = nouvelEtat([{ nom: nom, type: "local" }, null, null, null]);
+      peer = new Peer(PREFIXE + codePartie);
+      peer.on("open", function () { info(""); etape(); });
+      peer.on("connection", accueillirConnexion);
+      peer.on("disconnected", function () { try { peer.reconnect(); } catch (e) {} });
+      peer.on("error", function (err) {
+        if (err.type === "unavailable-id") { peer.destroy(); creerPartie(); return; }
+        montrerErreur("Problème de connexion multijoueur (" + err.type + "). Réessayez, ou essayez un autre réseau.");
+      });
+    });
+  }
+
+  function accueillirConnexion(conn) {
+    conn.on("data", function (m) {
+      if (!m || typeof m !== "object") return;
+      if (m.t === "bonjour") {
+        var nom = String(m.nom || "Joueur").slice(0, 15), siege = -1, s, p;
+        for (s = 1; s < 4; s++) {
+          p = S.joueurs[s];
+          if (p && ((p.type === "robot" && p.ancienNom === nom) ||
+                    (p.type === "distant" && p.nom === nom && !(connexions[s] && connexions[s].open)))) { siege = s; break; }
+        }
+        if (siege < 0 && S.phase === "salon") {
+          for (s = 1; s < 4; s++) { if (!S.joueurs[s]) { siege = s; break; } }
+        }
+        if (siege < 0) {
+          conn.send({ t: "refus", raison: S.phase === "salon" ? "La partie est complète (4 joueurs)." : "La partie a déjà commencé. Pour reprendre votre place, utilisez le même prénom qu'avant." });
+          setTimeout(function () { conn.close(); }, 800);
+          return;
+        }
+        connexions[siege] = conn; conn.siege = siege;
+        S.joueurs[siege] = { nom: nom, type: "distant" };
+        conn.send({ t: "bienvenue", siege: siege });
+        if (S.phase !== "salon") S.message = nom + " a rejoint la partie.";
+        etape();
+      } else if (typeof conn.siege === "number" && connexions[conn.siege] === conn) {
+        traiter(conn.siege, m);
+      }
+    });
+    conn.on("close", function () {
+      var s = conn.siege;
+      if (typeof s !== "number" || connexions[s] !== conn) return;
+      connexions[s] = null;
+      if (S.phase === "salon") { S.joueurs[s] = null; }
+      else {
+        var n = S.joueurs[s].nom;
+        S.joueurs[s] = { nom: n + " (robot)", type: "robot", ancienNom: n };
+        S.message = n + " s'est déconnecté : un robot le remplace.";
+      }
+      etape();
+    });
+  }
+
+  function rejoindre() {
+    cacherErreur();
+    var code = $("code").value.trim().toUpperCase().replace(/[^A-Z]/g, "");
+    if (code.length !== 5) { montrerErreur("Le code doit contenir 5 lettres."); return; }
+    var nom = nomJoueur();
+    info("Connexion à la partie " + code + "…");
+    chargerPeerJS(function () {
+      estHote = false; enLigne = true; codePartie = code;
+      peer = new Peer();
+      var delai = setTimeout(function () {
+        info("");
+        montrerErreur("Impossible de rejoindre la partie " + code + ". Vérifiez le code, et que l'hôte a bien la page ouverte.");
+      }, 15000);
+      peer.on("open", function () {
+        connHote = peer.connect(PREFIXE + code, { reliable: true });
+        connHote.on("open", function () { connHote.send({ t: "bonjour", nom: nom }); });
+        connHote.on("data", function (m) {
+          if (!m) return;
+          if (m.t === "bienvenue") { clearTimeout(delai); monSiege = m.siege; info(""); cacherErreur(); }
+          else if (m.t === "vue") { clearTimeout(delai); afficher(m.vue); }
+          else if (m.t === "refus") { clearTimeout(delai); info(""); montrerErreur(m.raison); }
+        });
+        connHote.on("close", function () {
+          montrerErreur("La connexion avec l'hôte est perdue. Pour revenir, entrez à nouveau le code avec le même prénom.");
+        });
+      });
+      peer.on("error", function (err) {
+        clearTimeout(delai); info("");
+        if (err.type === "peer-unavailable") montrerErreur("Aucune partie trouvée avec le code " + code + ". Vérifiez le code.");
+        else montrerErreur("Problème de connexion (" + err.type + "). Essayez un autre réseau.");
+      });
+    });
+  }
+
+  function copier(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { $("salonInfo").textContent = "Copié ! Collez-le dans un message à vos amis."; },
+        function () { window.prompt("Copiez ce texte :", t); });
+    } else {
+      window.prompt("Copiez ce texte :", t);
+    }
+  }
+  function lienPartage() { return location.href.split("#")[0].split("?")[0] + "?code=" + codePartie; }
+  function quitter() {
+    if (enLigne && !window.confirm("Quitter la partie ? Si vous êtes l'hôte, elle s'arrêtera pour tout le monde.")) return;
+    location.href = location.href.split("#")[0].split("?")[0];
+  }
+
+  $("btnSolo").addEventListener("click", jouerSeul);
+  $("btnCreer").addEventListener("click", creerPartie);
+  $("btnRejoindre").addEventListener("click", rejoindre);
+  $("btnLancer").addEventListener("click", function () {
+    if (!estHote || !S || S.phase !== "salon") return;
+    var robots = ["Robot Léo", "Robot Mia", "Robot Tom"];
+    for (var s = 1; s < 4; s++) { if (!S.joueurs[s]) S.joueurs[s] = { nom: robots[s - 1], type: "robot" }; }
+    nouvelleDonne();
+    etape();
+  });
+  $("btnPartager").addEventListener("click", function () {
+    var url = lienPartage(), txt = "Rejoins ma partie de Belote ! Code : " + codePartie;
+    if (navigator.share) { navigator.share({ title: "Belote", text: txt, url: url }).catch(function () {}); }
+    else { copier(txt + " " + url); }
+  });
+  $("btnCopier").addEventListener("click", function () { copier(codePartie); });
+  $("btnQuitter1").addEventListener("click", quitter);
+  $("btnQuitter2").addEventListener("click", quitter);
+
+  try { var n = localStorage.getItem("belote-nom"); if (n) $("nom").value = n; } catch (e) {}
+  var mc = location.search.match(/[?&]code=([A-Za-z]{5})/);
+  if (mc) { $("code").value = mc[1].toUpperCase(); info("Entrez votre prénom, puis appuyez sur « Rejoindre »."); }
 })();
 </script>
-<script src="/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js" data-cf-settings="476d94a0978443a020ca7cd4-|49" defer></script></body>
+</body>
 </html>
+<!-- FIN DU FICHIER -->
