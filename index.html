@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GameHub – Jeux gratuits dans le navigateur</title>
-  <meta name="description" content="GameHub : des jeux gratuits à jouer directement dans votre navigateur, sur ordinateur, tablette et mobile.">
+  <meta name="description" content="GameHub : des jeux gratuits à jouer directement dans votre navigateur, sur ordinateur, tablette et téléphone.">
   <style>
     :root {
       --violet: #6d28d9;
@@ -18,133 +18,312 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--fond);
       color: var(--texte);
-      line-height: 1.6;
+      line-height: 1.5;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
-    a { color: var(--turquoise); }
-    a:focus-visible, button:focus-visible {
-      outline: 3px solid var(--jaune);
-      outline-offset: 3px;
-    }
+    a { color: inherit; }
+    .conteneur { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+    /* En-tête */
     header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 1rem 1.5rem;
-      background: var(--carte);
-      border-bottom: 2px solid var(--violet);
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(15, 13, 26, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #2a2440;
     }
-    .logo {
-      font-size: 1.6rem;
-      font-weight: 800;
-      text-decoration: none;
-      color: var(--texte);
-    }
+    header .conteneur { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+    .logo { font-size: 1.4rem; font-weight: 800; text-decoration: none; }
     .logo span { color: var(--turquoise); }
-    main {
-      flex: 1;
-      max-width: 1000px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 2rem 1.5rem;
-    }
-    .accueil {
-      text-align: center;
-      padding: 3rem 1rem;
+    nav a { text-decoration: none; color: var(--texte-doux); margin-left: 16px; font-weight: 600; }
+    nav a:hover, nav a:focus-visible { color: var(--texte); }
+
+    /* Bannière */
+    .banniere {
+      margin: 24px auto 8px;
+      padding: 40px 20px;
       border-radius: 20px;
-      background: linear-gradient(135deg, var(--violet), var(--turquoise));
-      margin-bottom: 2.5rem;
+      text-align: center;
+      background: linear-gradient(120deg, var(--violet), #3b82c4 60%, var(--turquoise));
     }
-    .accueil h1 {
-      font-size: clamp(1.8rem, 5vw, 3rem);
-      margin-bottom: 0.8rem;
+    .banniere h1 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.15; margin-bottom: 10px; }
+    .banniere p { max-width: 600px; margin: 0 auto; font-size: 1.1rem; }
+
+    h2 { font-size: 1.6rem; margin: 32px 0 16px; }
+
+    /* Catégories */
+    .categories { display: flex; flex-wrap: wrap; gap: 10px; }
+    .categorie {
+      border: 2px solid var(--violet-clair);
+      background: transparent;
+      color: var(--texte);
+      font-size: 1rem; font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 44px;
     }
-    .accueil p {
-      font-size: 1.15rem;
-      max-width: 600px;
-      margin: 0 auto;
+    .categorie[aria-pressed="true"] { background: var(--violet-clair); }
+    .categorie:focus-visible, .carte-jeu:focus-visible, .bouton:focus-visible {
+      outline: 3px solid var(--jaune); outline-offset: 3px;
     }
-    h2 {
-      font-size: 1.5rem;
-      margin-bottom: 1rem;
+
+    /* Cartes de jeux */
+    .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .carte-jeu {
+      background: var(--carte);
+      border: 2px solid transparent;
+      border-radius: 16px;
+      overflow: hidden;
+      text-align: left;
+      color: var(--texte);
+      cursor: pointer;
+      font: inherit;
+      transition: transform .15s, border-color .15s;
+    }
+    .carte-jeu:hover { transform: translateY(-3px); border-color: var(--violet-clair); }
+    .carte-jeu .image {
+      height: 130px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem;
+    }
+    .carte-jeu .infos { padding: 12px 14px 16px; }
+    .carte-jeu h3 { font-size: 1.15rem; }
+    .carte-jeu p { color: var(--texte-doux); font-size: .95rem; }
+    .badge {
+      display: inline-block; margin-top: 8px;
+      background: #2e2650; color: var(--texte-doux);
+      font-size: .8rem; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px;
     }
     .vide {
-      background: var(--carte);
       border: 2px dashed var(--violet-clair);
       border-radius: 16px;
-      padding: 2.5rem 1.5rem;
+      padding: 40px 20px;
       text-align: center;
-    }
-    .vide .icone { font-size: 3rem; display: block; margin-bottom: 0.5rem; }
-    .vide p { color: var(--texte-doux); font-size: 1.1rem; }
-    .categories {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 2.5rem;
-      list-style: none;
-    }
-    .categories li {
-      background: var(--carte);
-      border: 1px solid var(--violet-clair);
-      border-radius: 999px;
-      padding: 0.5rem 1.1rem;
-      font-weight: 600;
-    }
-    footer {
-      text-align: center;
-      padding: 1.5rem;
-      background: var(--carte);
       color: var(--texte-doux);
-      font-size: 0.95rem;
     }
-    @media (prefers-reduced-motion: no-preference) {
-      .vide .icone { animation: flotte 3s ease-in-out infinite; }
-      @keyframes flotte {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-8px); }
-      }
+
+    /* Zone de jeu intégrée */
+    #zone-jeu { display: none; margin-top: 24px; }
+    #zone-jeu.ouverte { display: block; }
+    .barre-jeu {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 10px;
+    }
+    .barre-jeu h2 { margin: 0; }
+    .boutons { display: flex; gap: 8px; }
+    .bouton {
+      background: var(--carte);
+      color: var(--texte);
+      border: 2px solid #3a3260;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 1rem; font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .bouton:hover { border-color: var(--violet-clair); }
+    .cadre {
+      position: relative;
+      width: 100%;
+      height: min(78vh, 760px);
+      min-height: 480px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #000;
+      border: 2px solid #3a3260;
+    }
+    .cadre iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .chargement {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--texte-doux); font-size: 1.1rem;
+      background: var(--carte);
+    }
+    .chargement[hidden] { display: none; }
+
+    footer {
+      margin-top: auto;
+      padding: 24px 0;
+      background: #1a1630;
+      text-align: center;
+      color: var(--texte-doux);
+    }
+    main { padding-bottom: 40px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
     }
   </style>
 </head>
 <body>
   <header>
-    <a class="logo" href="./">Game<span>Hub</span></a>
+    <div class="conteneur">
+      <a class="logo" href="./">Game<span>Hub</span> 🎮</a>
+      <nav aria-label="Navigation principale">
+        <a href="#jeux">Jeux</a>
+      </nav>
+    </div>
   </header>
 
-  <main>
-    <section class="accueil">
+  <main class="conteneur">
+    <section class="banniere">
       <h1>Bienvenue sur GameHub 🎮</h1>
       <p>Des jeux gratuits à jouer directement dans votre navigateur, sur ordinateur, tablette et téléphone.</p>
     </section>
 
-    <section aria-labelledby="titre-jeux">
-      <h2 id="titre-jeux">Les jeux</h2>
-      <div class="vide">
-        <span class="icone" aria-hidden="true">🚀</span>
-        <p>Les premiers jeux arrivent bientôt !</p>
+    <!-- Le jeu s'affiche ici, dans la page -->
+    <section id="zone-jeu" aria-live="polite">
+      <div class="barre-jeu">
+        <h2 id="titre-jeu">Jeu</h2>
+        <div class="boutons">
+          <button class="bouton" id="btn-recommencer" type="button">↻ Recommencer</button>
+          <button class="bouton" id="btn-fermer" type="button">✕ Fermer</button>
+        </div>
+      </div>
+      <div class="cadre">
+        <div class="chargement" id="chargement">Chargement du jeu…</div>
+        <iframe id="iframe-jeu" title="Zone de jeu" allow="clipboard-write; web-share; autoplay"></iframe>
       </div>
     </section>
 
-    <section aria-labelledby="titre-categories">
-      <h2 id="titre-categories" style="margin-top:2.5rem">Catégories</h2>
-      <ul class="categories">
-        <li>🧩 Réflexion</li>
-        <li>🏃 Action</li>
-        <li>🏎️ Course</li>
-        <li>⚽ Sport</li>
-        <li>🎲 Arcade</li>
-      </ul>
-    </section>
+    <h2 id="jeux">Les jeux</h2>
+    <div class="categories" id="categories" role="group" aria-label="Filtrer par catégorie"></div>
+    <div style="height:16px"></div>
+    <div class="grille" id="grille"></div>
   </main>
 
   <footer>
     <p>© GameHub — Site en construction</p>
   </footer>
-</body>
+
+  <script type="a2c487f7c60f49ce15539253-text/javascript">
+    // ===== LISTE DES JEUX =====
+    // Pour ajouter un jeu plus tard : copiez un bloc { ... } et changez les infos.
+    const JEUX = [
+      {
+        id: "belote",
+        titre: "Belote",
+        description: "Le grand classique des cartes. Seul contre des robots ou entre amis avec un code privé.",
+        categorie: "Cartes",
+        emoji: "🃏",
+        couleur: "linear-gradient(135deg, #065f46, #14b8a6)",
+        fichier: "jeux/belote.html"
+      }
+    ];
+
+    const CATEGORIES = ["Tous", "Cartes", "Réflexion", "Action", "Course", "Sport", "Arcade"];
+
+    const grille = document.getElementById("grille");
+    const zoneCategories = document.getElementById("categories");
+    const zoneJeu = document.getElementById("zone-jeu");
+    const iframe = document.getElementById("iframe-jeu");
+    const chargement = document.getElementById("chargement");
+    const titreJeu = document.getElementById("titre-jeu");
+    let categorieActive = "Tous";
+    let jeuOuvert = null;
+
+    function afficherCategories() {
+      zoneCategories.innerHTML = "";
+      CATEGORIES.forEach(function (nom) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "categorie";
+        b.textContent = nom;
+        b.setAttribute("aria-pressed", nom === categorieActive ? "true" : "false");
+        b.addEventListener("click", function () {
+          categorieActive = nom;
+          afficherCategories();
+          afficherJeux();
+        });
+        zoneCategories.appendChild(b);
+      });
+    }
+
+    function afficherJeux() {
+      grille.innerHTML = "";
+      const liste = JEUX.filter(function (j) {
+        return categorieActive === "Tous" || j.categorie === categorieActive;
+      });
+      if (liste.length === 0) {
+        grille.innerHTML = '<div class="vide">🚀<br>Pas encore de jeu dans cette catégorie. Ça arrive bientôt !</div>';
+        return;
+      }
+      liste.forEach(function (jeu) {
+        const carte = document.createElement("button");
+        carte.type = "button";
+        carte.className = "carte-jeu";
+        carte.setAttribute("aria-label", "Jouer à " + jeu.titre);
+
+        const image = document.createElement("div");
+        image.className = "image";
+        image.style.background = jeu.couleur;
+        image.textContent = jeu.emoji;
+
+        const infos = document.createElement("div");
+        infos.className = "infos";
+        const h3 = document.createElement("h3");
+        h3.textContent = jeu.titre;
+        const p = document.createElement("p");
+        p.textContent = jeu.description;
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = jeu.categorie;
+        infos.append(h3, p, badge);
+
+        carte.append(image, infos);
+        carte.addEventListener("click", function () { ouvrirJeu(jeu); });
+        grille.appendChild(carte);
+      });
+    }
+
+    function ouvrirJeu(jeu, parametres) {
+      jeuOuvert = jeu;
+      titreJeu.textContent = jeu.emoji + " " + jeu.titre;
+      chargement.hidden = false;
+      iframe.title = "Jeu : " + jeu.titre;
+      iframe.src = jeu.fichier + (parametres || "");
+      zoneJeu.classList.add("ouverte");
+      document.title = jeu.titre + " – GameHub";
+      // Adresse partageable : ...?jeu=belote
+      history.replaceState(null, "", "?jeu=" + encodeURIComponent(jeu.id));
+      zoneJeu.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function fermerJeu() {
+      iframe.src = "about:blank";
+      zoneJeu.classList.remove("ouverte");
+      jeuOuvert = null;
+      document.title = "GameHub – Jeux gratuits dans le navigateur";
+      history.replaceState(null, "", location.pathname);
+    }
+
+    iframe.addEventListener("load", function () {
+      if (iframe.src && iframe.src !== "about:blank") chargement.hidden = true;
+    });
+    document.getElementById("btn-fermer").addEventListener("click", fermerJeu);
+    document.getElementById("btn-recommencer").addEventListener("click", function () {
+      if (jeuOuvert) { chargement.hidden = false; iframe.src = jeuOuvert.fichier; }
+    });
+
+    afficherCategories();
+    afficherJeux();
+
+    // Si l'adresse contient ?jeu=belote, on ouvre le jeu directement.
+    // Les autres paramètres (par exemple un code de partie) sont transmis au jeu.
+    const params = new URLSearchParams(location.search);
+    const idDemande = params.get("jeu");
+    if (idDemande) {
+      const jeu = JEUX.find(function (j) { return j.id === idDemande; });
+      params.delete("jeu");
+      const reste = params.toString();
+      if (jeu) ouvrirJeu(jeu, reste ? "?" + reste : "");
+    }
+  </script>
+<script src="/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js" data-cf-settings="a2c487f7c60f49ce15539253-|49" defer></script></body>
 </html>
