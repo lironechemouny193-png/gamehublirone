@@ -7,15 +7,14 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; background: #0f0d1a; color: #f5f3ff; line-height: 1.4; }
-  .page { max-width: 1000px; margin: 0 auto; padding: 14px; }
+  .page { max-width: 900px; margin: 0 auto; padding: 14px; }
   .haut { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
   .haut a { color: #c4b5fd; text-decoration: none; font-weight: 600; }
   .haut strong { font-size: 1.2rem; }
-  .hero { background: linear-gradient(120deg, #6d28d9, #f97316); border-radius: 20px; padding: 22px; text-align: center; margin-bottom: 16px; }
+  .hero { background: linear-gradient(120deg, #6d28d9, #ea580c); border-radius: 20px; padding: 22px; text-align: center; margin-bottom: 16px; }
   .hero h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); }
   .bloc { background: #1c1830; border-radius: 18px; padding: 18px; margin-bottom: 14px; }
   .bloc h2 { font-size: 1.4rem; margin-bottom: 6px; }
-  .bloc h3 { font-size: 1.1rem; margin: 16px 0 8px; color: #facc15; }
   .bloc p { color: #c4b5fd; margin-bottom: 12px; }
   .btn { border: none; border-radius: 12px; padding: 13px 20px; font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; color: #fff; background: #6d28d9; }
   .btn.vert { background: #14b8a6; color: #0f0d1a; }
@@ -23,25 +22,26 @@
   .btn:disabled { opacity: .4; cursor: default; }
   .ligne { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   input { flex: 1; min-width: 140px; padding: 13px; border-radius: 12px; border: 2px solid #4c3d8f; background: #14112a; color: #fff; font: inherit; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 3px; }
-  .barreProgres { height: 14px; background: #2a2148; border-radius: 10px; overflow: hidden; margin: 6px 0 4px; }
-  .barreProgres div { height: 100%; background: linear-gradient(90deg, #14b8a6, #facc15); width: 0; }
+  .barreProg { height: 12px; background: #2a2148; border-radius: 8px; overflow: hidden; margin: 6px 0 14px; }
+  .barreProg div { height: 100%; background: linear-gradient(90deg, #14b8a6, #facc15); width: 0; }
   .pays { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .pays button { background: #2a2148; color: #fff; border: 2px solid #4c3d8f; border-radius: 14px; padding: 10px; font: inherit; cursor: pointer; text-align: center; }
   .pays button .drapeau { font-size: 2rem; display: block; }
   .pays button small { color: #c4b5fd; display: block; }
   .pays button.gagne { border-color: #14b8a6; }
-  .pays button.actuel { border-color: #facc15; }
+  .pays button.boss { border-color: #facc15; }
   .pays button:disabled { opacity: .35; cursor: default; }
   .code { font-size: 2.4rem; font-weight: 800; letter-spacing: 8px; color: #facc15; margin: 8px 0; }
   .info { color: #c4b5fd; margin-top: 10px; }
   .erreur { background: #7f1d1d; border: 2px solid #ef4444; border-radius: 12px; padding: 12px; margin-bottom: 12px; display: none; }
   .cache { display: none !important; }
   #ecranJeu { text-align: center; }
-  .scores { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; font-size: 1.1rem; }
+  .scores { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px; font-size: 1.1rem; }
   .scores span { font-weight: 700; }
   #scoreTexte { font-size: 1.6rem; color: #facc15; }
-  .zoneCanvas { position: relative; display: inline-block; width: 100%; max-width: calc(78vh * 4 / 3); }
-  canvas { width: 100%; display: block; border-radius: 16px; touch-action: none; background: #1e1b4b; }
+  #setsTexte { color: #c4b5fd; font-weight: 700; margin-bottom: 8px; }
+  .zoneCanvas { position: relative; display: inline-block; width: 100%; max-width: calc(70vh * 0.75); }
+  canvas { width: 100%; display: block; border-radius: 16px; touch-action: none; background: #1e1b2e; }
   .fin { position: absolute; inset: 0; background: rgba(15, 13, 26, .88); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; }
   .fin h2 { font-size: 2rem; }
   .aide { color: #c4b5fd; font-size: .95rem; margin-top: 8px; }
@@ -60,11 +60,11 @@
   <div id="ecranMenu">
     <div class="hero">
       <h1>🏓 Ping-Pong Mondial</h1>
-      <p>Fais le tour du monde en battant 43 pays, ou défie un ami !</p>
+      <p>Fais le tour du monde et bats 43 pays, ou défie un ami !</p>
     </div>
     <div class="bloc">
       <h2>🌍 Mode histoire</h2>
-      <p>43 pays, de plus en plus forts. Le boss final : la Chine !</p>
+      <p>43 pays, de plus en plus forts. La Chine t'attend à la fin !</p>
       <button class="btn vert" id="btnHistoire">Jouer le mode histoire</button>
     </div>
     <div class="bloc">
@@ -72,16 +72,17 @@
       <p>Crée une partie et envoie le code à ton ami, ou rejoins sa partie.</p>
       <button class="btn" id="btnAmi">Jouer contre un ami</button>
     </div>
-    <p class="aide">Glisse ton doigt (ou utilise les flèches ← →) pour bouger ta raquette. Premier à 7 points !</p>
+    <p class="aide">Glisse ton doigt pour bouger ta raquette : elle frappe toute seule quand la balle arrive. Touche l'écran pour servir. Pour viser sur le côté, frappe avec le bord de la raquette.<br>
+    Règles officielles : les points comptent 1 par 1. Un set se joue en 11 points, avec 2 points d'écart (à 10-10, on continue : 12-10, 13-11…). Le match se joue en 3 sets : le premier à gagner 2 sets gagne. Le service change tous les 2 points, puis à chaque point à partir de 10-10. Un seul rebond de chaque côté.</p>
   </div>
 
   <!-- HISTOIRE -->
   <div id="ecranHistoire" class="cache">
     <div class="bloc">
       <h2>🌍 Le tour du monde</h2>
-      <p id="texteProgres">0 / 43 pays battus</p>
-      <div class="barreProgres"><div id="barre"></div></div>
-      <div id="listePays"></div>
+      <p id="texteProg">0 / 43 pays battus</p>
+      <div class="barreProg"><div id="barreProg"></div></div>
+      <div class="pays" id="listePays"></div>
     </div>
     <div class="ligne">
       <button class="btn gris" data-menu>← Menu</button>
@@ -97,9 +98,7 @@
       <button class="btn vert" id="btnCreer">Créer une partie</button>
       <div id="zoneCode" class="cache">
         <div class="code" id="texteCode">-----</div>
-        <div class="ligne">
-          <button class="btn" id="btnPartager">📤 Partager le code</button>
-        </div>
+        <button class="btn" id="btnPartager">📤 Partager le code</button>
         <p class="info" id="infoHote">En attente de ton ami…</p>
       </div>
     </div>
@@ -122,8 +121,9 @@
       <span id="scoreTexte">0 – 0</span>
       <span id="nomBas">Toi</span>
     </div>
+    <div id="setsTexte">Set 1 · Sets : 0 – 0</div>
     <div class="zoneCanvas">
-      <canvas id="table" width="800" height="600"></canvas>
+      <canvas id="table"></canvas>
       <div class="fin cache" id="fin">
         <h2 id="finTitre">Victoire !</h2>
         <p id="finTexte"></p>
@@ -152,363 +152,435 @@
     if (!e.message || e.message.indexOf("Script error") === 0) return;
     montrerErreur("Erreur : " + e.message);
   });
-
   if (window.self !== window.top) document.getElementById("lienRetour").style.visibility = "hidden";
+
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   // ---------- Écrans ----------
   var ecrans = ["ecranMenu", "ecranHistoire", "ecranAmi", "ecranJeu"];
   function afficher(id) {
-    ecrans.forEach(function (e) { document.getElementById(e).classList.toggle("cache", e !== id); });
+    ecrans.forEach(function (e) { $(e).classList.toggle("cache", e !== id); });
     window.scrollTo(0, 0);
   }
   document.querySelectorAll("[data-menu]").forEach(function (b) {
     b.addEventListener("click", function () { afficher("ecranMenu"); });
   });
 
-  // ---------- 43 pays (du plus facile au plus difficile) ----------
-  var LISTE = [
-    "Luxembourg|🇱🇺", "Monaco|🇲🇨", "Irlande|🇮🇪", "Islande|🇮🇸", "Belgique|🇧🇪",
-    "Suisse|🇨🇭", "Pays-Bas|🇳🇱", "Maroc|🇲🇦", "Tunisie|🇹🇳", "Afrique du Sud|🇿🇦",
-    "Nigeria|🇳🇬", "Égypte|🇪🇬", "Canada|🇨🇦", "Mexique|🇲🇽", "Australie|🇦🇺",
-    "Grèce|🇬🇷", "Israël|🇮🇱", "Turquie|🇹🇷", "Italie|🇮🇹", "Espagne|🇪🇸",
-    "Royaume-Uni|🇬🇧", "Argentine|🇦🇷", "Chili|🇨🇱", "Colombie|🇨🇴", "Inde|🇮🇳",
-    "Thaïlande|🇹🇭", "Pologne|🇵🇱", "Autriche|🇦🇹", "Croatie|🇭🇷", "Roumanie|🇷🇴",
-    "Hongrie|🇭🇺", "Danemark|🇩🇰", "Portugal|🇵🇹", "Brésil|🇧🇷", "États-Unis|🇺🇸",
-    "Slovénie|🇸🇮", "Suède|🇸🇪", "Hong Kong|🇭🇰", "Allemagne|🇩🇪", "Singapour|🇸🇬",
-    "Corée du Sud|🇰🇷", "Japon|🇯🇵", "Chine|🇨🇳"
+  // ---------- 43 pays (du plus facile au plus fort) ----------
+  var PAYS = [
+    ["Islande","🇮🇸"],["Luxembourg","🇱🇺"],["Irlande","🇮🇪"],["Belgique","🇧🇪"],["Suisse","🇨🇭"],
+    ["Maroc","🇲🇦"],["Tunisie","🇹🇳"],["Algérie","🇩🇿"],["Sénégal","🇸🇳"],["Côte d'Ivoire","🇨🇮"],
+    ["Cameroun","🇨🇲"],["Nigeria","🇳🇬"],["Égypte","🇪🇬"],["Afrique du Sud","🇿🇦"],["Grèce","🇬🇷"],
+    ["Portugal","🇵🇹"],["Mexique","🇲🇽"],["Canada","🇨🇦"],["Chili","🇨🇱"],["Argentine","🇦🇷"],
+    ["Brésil","🇧🇷"],["Australie","🇦🇺"],["Royaume-Uni","🇬🇧"],["Pays-Bas","🇳🇱"],["Italie","🇮🇹"],
+    ["Espagne","🇪🇸"],["Turquie","🇹🇷"],["Israël","🇮🇱"],["Inde","🇮🇳"],["Pologne","🇵🇱"],
+    ["Autriche","🇦🇹"],["Croatie","🇭🇷"],["Hongrie","🇭🇺"],["Roumanie","🇷🇴"],["Danemark","🇩🇰"],
+    ["États-Unis","🇺🇸"],["France","🇫🇷"],["Suède","🇸🇪"],["Allemagne","🇩🇪"],["Singapour","🇸🇬"],
+    ["Corée du Sud","🇰🇷"],["Japon","🇯🇵"],["Chine","🇨🇳"]
   ];
-  var PAYS = LISTE.map(function (t, i) {
-    var p = t.split("|");
-    var f = i / (LISTE.length - 1);
-    return { nom: p[0], drapeau: p[1], vitesse: 2 + f * 4.8, erreur: 55 - f * 49, balle: 4.8 + f * 3.2 };
-  });
-  var PAR_ETAPE = 5;
-
-  function lireNiveau() {
-    try { return parseInt(localStorage.getItem("pp_niveau43") || "0", 10) || 0; } catch (e) { return 0; }
+  // T = temps de vol de la balle (plus petit = plus rapide)
+  function niveau(i) {
+    var k = i / (PAYS.length - 1);
+    return { T: 0.74 - 0.26 * k, vit: 1.3 + 2.4 * k, err: 0.04 + 0.30 * (1 - k), amp: 0.35 + 0.33 * k, faute: 0.03 + 0.20 * (1 - k) };
   }
-  function ecrireNiveau(n) { try { localStorage.setItem("pp_niveau43", String(n)); } catch (e) {} }
+  var CLE = "pp_niveau_v6";
+  function lireNiveau() { try { return parseInt(localStorage.getItem(CLE) || "0", 10) || 0; } catch (e) { return 0; } }
+  function ecrireNiveau(n) { try { localStorage.setItem(CLE, String(n)); } catch (e) {} }
 
   function construireListePays() {
-    var liste = document.getElementById("listePays");
+    var liste = $("listePays"), niv = Math.min(lireNiveau(), PAYS.length);
     liste.innerHTML = "";
-    var niveau = Math.min(lireNiveau(), PAYS.length);
-    document.getElementById("texteProgres").textContent = niveau + " / " + PAYS.length + " pays battus";
-    document.getElementById("barre").style.width = (niveau / PAYS.length * 100) + "%";
-    var grille = null;
+    $("texteProg").textContent = niv + " / " + PAYS.length + " pays battus";
+    $("barreProg").style.width = (niv / PAYS.length * 100) + "%";
     PAYS.forEach(function (p, i) {
-      if (i % PAR_ETAPE === 0) {
-        var h = document.createElement("h3");
-        var num = i / PAR_ETAPE + 1;
-        h.textContent = i === PAYS.length - 1 ? "Finale" : "Étape " + num;
-        liste.appendChild(h);
-        grille = document.createElement("div");
-        grille.className = "pays";
-        liste.appendChild(grille);
-      }
       var b = document.createElement("button");
       b.type = "button";
-      var etat = i < niveau ? "✅ Battu" : (i === niveau ? "▶ À jouer" : "🔒 Bloqué");
-      if (i === PAYS.length - 1) etat += " · Boss";
-      b.innerHTML = '<span class="drapeau">' + p.drapeau + "</span><strong>" + p.nom + "</strong><small>" + etat + "</small>";
-      if (i < niveau) b.classList.add("gagne");
-      if (i === niveau) b.classList.add("actuel");
-      b.disabled = i > niveau;
+      var etat = i < niv ? "✅ Battu" : (i === niv ? "▶ À jouer" : "🔒 Bloqué");
+      if (i === PAYS.length - 1) { etat += " · Boss"; b.classList.add("boss"); }
+      b.innerHTML = '<span class="drapeau">' + p[1] + "</span><strong>" + (i + 1) + ". " + p[0] + "</strong><small>" + etat + "</small>";
+      if (i < niv) b.classList.add("gagne");
+      b.disabled = i > niv;
       b.addEventListener("click", function () { lancerHistoire(i); });
-      grille.appendChild(b);
+      liste.appendChild(b);
     });
   }
-
-  document.getElementById("btnHistoire").addEventListener("click", function () {
-    cacherErreur(); construireListePays(); afficher("ecranHistoire");
-  });
-  document.getElementById("btnReset").addEventListener("click", function () {
-    if (confirm("Recommencer le tour du monde depuis le début ?")) { ecrireNiveau(0); construireListePays(); }
+  $("btnHistoire").addEventListener("click", function () { cacherErreur(); construireListePays(); afficher("ecranHistoire"); });
+  $("btnReset").addEventListener("click", function () {
+    if (confirm("Recommencer le tour du monde depuis le premier pays ?")) { ecrireNiveau(0); construireListePays(); }
   });
 
-  // ---------- Monde du jeu ----------
-  // x : 0 à 400 (largeur de la table). z : 0 (mon côté) à 600 (côté adversaire).
-  var W = 400, L = 600, PW = 96, BR = 7, GAGNANT = 7;
-  var canvas = document.getElementById("table");
-  var ctx = canvas.getContext("2d");
-  var CW = canvas.width, CH = canvas.height;
+  // ---------- Constantes (en mètres, comme une vraie table) ----------
+  var CW = 480, CH = 640;
+  var L = 2.74, HW = 0.7625, NETZ = L / 2, NETH = 0.1525, G = 9.8, E = 0.86;
+  var ZME = -0.15, ZOP = L + 0.15, REACH = 0.27, DT = 1 / 60;
+  var CAMH = 1.0, CAMD = 1.1, F = 330, CX = CW / 2, HY = 200;
+  var POINTS_SET = 11, SETS_GAGNANTS = 2; // match en 3 sets : 2 sets gagnants
 
-  // Caméra en perspective (vue derrière le joueur)
-  var F = 700, D = 500, CAMH = 300, HOR = 70, CX = CW / 2;
-  function proj(x, z, h) {
-    var d = z + D;
-    return { x: CX + (x - W / 2) * F / d, y: HOR + (CAMH - h) * F / d, s: F / d };
-  }
-  var Z_MOI = -30, Z_LUI = L + 30;
+  var canvas = $("table"), ctx = canvas.getContext("2d");
+  var DPR = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = CW * DPR; canvas.height = CH * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-  var mode = null, paysActuel = 0, etat = null;
-  var cibleX = W / 2, touches = { g: false, d: false };
-  var boucle = null, erreurIA = 0, dernierEnvoi = 0;
-
-  function nouvelEtat(vitesseBalle) {
-    return { bx: W / 2, bz: L / 2, vx: 0, vz: 0, p1: W / 2, p2: W / 2, s1: 0, s2: 0,
-             attente: 70, versMoi: Math.random() < 0.5, base: vitesseBalle, fin: false };
-  }
-  function limiter(v, a, b) { return Math.max(a, Math.min(b, v)); }
-
-  function servir() {
-    etat.bx = W / 2; etat.bz = L / 2;
-    etat.vx = (Math.random() - 0.5) * 3;
-    etat.vz = etat.versMoi ? -etat.base : etat.base;
+  // Montagnes du décor
+  var montagnes = [[], []];
+  for (var mx = 0; mx <= CW + 40; mx += 30) {
+    montagnes[0].push([mx, HY - 40 - 35 * Math.abs(Math.sin(mx * 0.013)) - 20 * Math.abs(Math.sin(mx * 0.041))]);
+    montagnes[1].push([mx, HY - 15 - 25 * Math.abs(Math.sin(mx * 0.021 + 1)) - 12 * Math.abs(Math.sin(mx * 0.067))]);
   }
 
-  function frapper(raquetteX, versLui) {
-    var decalage = (etat.bx - raquetteX) / (PW / 2);
-    var v = Math.min(Math.abs(etat.vz) * 1.04, 13);
-    etat.vz = versLui ? v : -v;
-    etat.vx = limiter(decalage * 5, -6, 6);
-    erreurIA = (Math.random() - 0.5) * 2 * (mode === "histoire" ? PAYS[paysActuel].erreur : 0);
+  // ---------- État ----------
+  var mode = null, paysActuel = 0, NIV = null, jeu = null;
+  var cibleMoi = 0, moiXVue = 0, touches = { g: false, d: false };
+  var boucle = null, accu = 0, dernierT = null, dernierEnvoi = 0;
+
+  function nouveauJeu(T) {
+    var premier = Math.random() < 0.5 ? 0 : 1;
+    return { b: { x: 0, y: 0.3, z: ZME, vx: 0, vy: 0, vz: 0 },
+      j: [{ x: 0, tx: 0, vx: 0, y: 0.25 }, { x: 0, tx: 0, vx: 0, y: 0.25 }],
+      s: [0, 0], sets: [0, 0], numSet: 1, finSet: false, historique: [],
+      premier: premier, serveur: premier, phase: "attente", dernier: 0, rebonds: 0,
+      timer: 1.2, raison: "", w: -1, fin: false, T: T, echange: 0, sw: [0, 0], errIA: 0 };
   }
 
-  function marquer(moiGagne) {
-    if (moiGagne) etat.s1++; else etat.s2++;
-    if (etat.s1 >= GAGNANT || etat.s2 >= GAGNANT) { etat.fin = true; finDeMatch(); return; }
-    etat.versMoi = moiGagne;
-    etat.attente = 60;
-    etat.bx = W / 2; etat.bz = L / 2; etat.vx = 0; etat.vz = 0;
-  }
-
-  function miseAJour() {
-    if (etat.fin) return;
-    if (touches.g) cibleX -= 9;
-    if (touches.d) cibleX += 9;
-    cibleX = limiter(cibleX, 0, W);
-    etat.p1 += (cibleX - etat.p1) * 0.5;
-
-    if (mode === "histoire") {
-      var p = PAYS[paysActuel];
-      var cible = etat.vz > 0 ? etat.bx + erreurIA : W / 2;
-      etat.p2 += limiter(cible - etat.p2, -p.vitesse, p.vitesse);
-      etat.p2 = limiter(etat.p2, 0, W);
-    }
-
-    if (etat.attente > 0) { etat.attente--; if (etat.attente === 0) servir(); return; }
-
-    etat.bx += etat.vx;
-    etat.bz += etat.vz;
-    if (etat.bx < BR) { etat.bx = BR; etat.vx = Math.abs(etat.vx); }
-    if (etat.bx > W - BR) { etat.bx = W - BR; etat.vx = -Math.abs(etat.vx); }
-
-    if (etat.vz < 0 && etat.bz <= 0 && etat.bz > -40 && Math.abs(etat.bx - etat.p1) <= PW / 2 + BR) {
-      etat.bz = 0; frapper(etat.p1, true);
-    }
-    if (etat.vz > 0 && etat.bz >= L && etat.bz < L + 40 && Math.abs(etat.bx - etat.p2) <= PW / 2 + BR) {
-      etat.bz = L; frapper(etat.p2, false);
-    }
-    if (etat.bz < -90) marquer(false);
-    else if (etat.bz > L + 90) marquer(true);
-  }
-
-  // ---------- Dessin ----------
-  var decor = null;
-  function dessinerDecor() {
-    if (decor) { ctx.drawImage(decor, 0, 0); return; }
-    decor = document.createElement("canvas");
-    decor.width = CW; decor.height = CH;
-    var c = decor.getContext("2d");
-    var g = c.createLinearGradient(0, 0, 0, CH);
-    g.addColorStop(0, "#312e81"); g.addColorStop(0.45, "#a21caf"); g.addColorStop(1, "#f97316");
-    c.fillStyle = g; c.fillRect(0, 0, CW, CH);
-    // Soleil
-    c.fillStyle = "rgba(253, 224, 71, .55)";
-    c.beginPath(); c.arc(CW * 0.78, 150, 60, 0, Math.PI * 2); c.fill();
-    // Montagnes
-    function montagnes(couleur, base, amp, pas, graine) {
-      c.fillStyle = couleur; c.beginPath(); c.moveTo(0, CH);
-      for (var x = 0; x <= CW; x += pas) {
-        var y = base - Math.abs(Math.sin(x * 0.011 + graine)) * amp - Math.abs(Math.sin(x * 0.027 + graine * 2)) * amp * 0.4;
-        c.lineTo(x, y);
+  // Trajectoire pour que la balle touche la table en (tx, tz) après T secondes, au-dessus du filet
+  function viser(tx, tz, T) {
+    var b = jeu.b, vx, vy, vz;
+    for (var k = 0; k < 40; k++) {
+      vx = (tx - b.x) / T; vz = (tz - b.z) / T; vy = (-b.y + 0.5 * G * T * T) / T;
+      var tn = (NETZ - b.z) / vz;
+      if (tn > 0 && tn < T) {
+        var yn = b.y + vy * tn - 0.5 * G * tn * tn;
+        if (yn < NETH + 0.06) { T += 0.04; continue; }
       }
-      c.lineTo(CW, CH); c.closePath(); c.fill();
+      break;
     }
-    montagnes("rgba(76, 29, 149, .55)", 330, 120, 20, 1);
-    montagnes("rgba(91, 33, 182, .7)", 380, 90, 16, 3);
-    montagnes("rgba(124, 45, 18, .55)", 470, 60, 14, 5);
-    ctx.drawImage(decor, 0, 0);
+    b.vx = vx; b.vy = vy; b.vz = vz;
   }
 
-  function poly(points, couleur) {
-    ctx.fillStyle = couleur; ctx.beginPath();
-    points.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
-    ctx.closePath(); ctx.fill();
+  function servir(i) {
+    if (!jeu || jeu.phase !== "attente" || jeu.serveur !== i) return;
+    jeu.dernier = i; jeu.rebonds = 0; jeu.echange = 0; jeu.phase = "service"; jeu.sw[i] = 0.22;
+    // 1er rebond sur sa propre moitié (règle du service)
+    viser(jeu.j[i].x * 0.5, i === 0 ? 0.5 : L - 0.5, 0.34);
   }
-  function ligne(a, b, epaisseur) {
-    ctx.lineWidth = epaisseur; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+
+  function frappe(i) {
+    var b = jeu.b, p = jeu.j[i], tx, tz;
+    var T = jeu.T * Math.max(0.8, 1 - 0.012 * jeu.echange);
+    jeu.dernier = i; jeu.rebonds = 0; jeu.echange++; jeu.sw[i] = 0.22;
+    var humain = (i === 0) || mode === "hote";
+    if (humain) {
+      tx = clamp(b.x * 0.25 + (b.x - p.x) * 1.6 + p.vx * 0.12, -0.95, 0.95);
+      tz = i === 0 ? L - 0.35 - Math.random() * 0.55 : 0.35 + Math.random() * 0.55;
+      if (i === 0 && mode === "histoire") jeu.errIA = (Math.random() * 2 - 1) * NIV.err;
+    } else {
+      tx = (Math.random() * 2 - 1) * NIV.amp;
+      tz = 0.35 + Math.random() * 0.55;
+      if (Math.random() < NIV.faute) {
+        if (Math.random() < 0.5) tx = (Math.random() < 0.5 ? -1 : 1) * (0.85 + Math.random() * 0.2);
+        else tz = -0.3;
+      }
+    }
+    b.y = Math.max(b.y, 0.05);
+    viser(tx, tz, T);
+  }
+
+  // Un point = +1. Set gagné à 11 avec 2 points d'écart. Match gagné à 2 sets.
+  function marquer(w, raison) {
+    if (jeu.phase === "point" || jeu.phase === "finie") return;
+    jeu.s[w]++; jeu.phase = "point"; jeu.timer = 1.4; jeu.raison = raison; jeu.w = w;
+    var a = jeu.s[w], o = jeu.s[1 - w];
+    if (a >= POINTS_SET && a - o >= 2) {
+      jeu.sets[w]++;
+      jeu.historique.push([jeu.s[0], jeu.s[1]]);
+      jeu.timer = 2.4;
+      if (jeu.sets[w] >= SETS_GAGNANTS) { jeu.fin = true; jeu.raison = raison + " · Match terminé !"; }
+      else { jeu.finSet = true; jeu.raison = raison + " · Set " + jeu.numSet + " terminé (" + a + "-" + o + ")"; }
+    } else if (a >= 10 && o >= 10) {
+      jeu.raison = raison + (a === o ? " · Égalité, il faut 2 points d'écart" : " · Avantage");
+    }
+  }
+
+  function apresPoint() {
+    if (jeu.fin) { jeu.phase = "finie"; if (mode === "hote") envoyer(compacter()); finDeMatch(); return; }
+    if (jeu.finSet) {
+      // Nouveau set : les points repartent à 0, et l'autre joueur sert en premier
+      jeu.finSet = false; jeu.numSet++; jeu.s = [0, 0]; jeu.premier = 1 - jeu.premier;
+    }
+    var a = jeu.s[0], o = jeu.s[1], t = a + o;
+    // Service : change tous les 2 points, puis à chaque point à partir de 10-10
+    var tours = (a >= 10 && o >= 10) ? (10 + (t - 20)) : Math.floor(t / 2);
+    jeu.serveur = (jeu.premier + tours) % 2;
+    jeu.phase = "attente"; jeu.timer = 1.0; jeu.w = -1; jeu.raison = "";
+  }
+
+  function iaBouger(p) {
+    var b = jeu.b, cible = 0;
+    if ((jeu.phase === "jeu" || jeu.phase === "service") && jeu.dernier === 0 && b.vz > 0) {
+      var t = (ZOP - b.z) / b.vz;
+      cible = b.x + b.vx * t + jeu.errIA;
+    } else if (jeu.phase === "attente" && jeu.serveur === 1) cible = p.x;
+    var m = NIV.vit * DT;
+    p.x = clamp(p.x + clamp(cible - p.x, -m, m), -1.1, 1.1);
+  }
+
+  function majRaquettes() {
+    if (touches.g) cibleMoi -= 2.2 * DT;
+    if (touches.d) cibleMoi += 2.2 * DT;
+    cibleMoi = clamp(cibleMoi, -1.1, 1.1);
+    jeu.j[0].tx = cibleMoi;
+    for (var i = 0; i < 2; i++) {
+      var p = jeu.j[i], avant = p.x;
+      if (i === 1 && mode === "histoire") iaBouger(p);
+      else p.x += (p.tx - p.x) * 0.35;
+      p.vx = (p.x - avant) / DT;
+      var b = jeu.b, proche = i === 0 ? b.z < 1.2 : b.z > L - 1.2;
+      var ty = proche ? clamp(b.y, 0.1, 0.6) : 0.25;
+      p.y += (ty - p.y) * 0.2;
+      if (jeu.sw[i] > 0) jeu.sw[i] -= DT;
+    }
+  }
+
+  function pas() {
+    majRaquettes();
+    var b = jeu.b;
+    if (jeu.phase === "finie") return;
+    if (jeu.phase === "attente") {
+      var s = jeu.serveur, p = jeu.j[s];
+      b.x = p.x; b.y = 0.3; b.z = s === 0 ? ZME : ZOP; b.vx = b.vy = b.vz = 0;
+      jeu.timer -= DT;
+      if (s === 1 && mode === "histoire" && jeu.timer <= 0) servir(1);
+      return;
+    }
+    var py = b.y, pz = b.z;
+    b.vy -= G * DT; b.x += b.vx * DT; b.y += b.vy * DT; b.z += b.vz * DT;
+    if (b.y < -0.76) { b.y = -0.76; b.vy = Math.abs(b.vy) * 0.45; b.vx *= 0.8; b.vz *= 0.8; }
+
+    if (jeu.phase === "point") { jeu.timer -= DT; if (jeu.timer <= 0) apresPoint(); return; }
+
+    // Filet
+    if ((pz - NETZ) * (b.z - NETZ) <= 0 && pz !== b.z && b.y < NETH && b.y > -0.02 && Math.abs(b.x) < HW + 0.15) {
+      b.z = pz; b.vz = -b.vz * 0.15; b.vx *= 0.3;
+      marquer(1 - jeu.dernier, "Filet");
+      return;
+    }
+
+    // La balle arrive au niveau de la table
+    if (py > 0 && b.y <= 0) {
+      var surTable = Math.abs(b.x) <= HW && b.z >= 0 && b.z <= L;
+      if (surTable) {
+        var cote = b.z < NETZ ? 0 : 1;
+        b.y = 0; b.vy = -b.vy * E; b.vx *= 0.96; b.vz *= 0.96;
+        if (jeu.phase === "service") {
+          if (cote === jeu.dernier) {
+            var r = 1 - jeu.dernier, sp = jeu.j[jeu.dernier];
+            var tz = r === 0 ? 0.4 + Math.random() * 0.5 : L - 0.4 - Math.random() * 0.5;
+            var tx = clamp(sp.vx * 0.12 + (Math.random() - 0.5) * 0.6, -0.6, 0.6);
+            viser(tx, tz, jeu.T * 1.1);
+            jeu.phase = "jeu"; jeu.rebonds = 0;
+            if (jeu.dernier === 0 && mode === "histoire") jeu.errIA = (Math.random() * 2 - 1) * NIV.err;
+          } else marquer(1 - jeu.dernier, "Service raté");
+        } else {
+          if (cote === jeu.dernier) marquer(1 - jeu.dernier, "Rebond du mauvais côté");
+          else { jeu.rebonds++; if (jeu.rebonds >= 2) marquer(jeu.dernier, "Double rebond"); }
+        }
+      } else {
+        if (jeu.phase === "jeu" && jeu.rebonds >= 1) marquer(jeu.dernier, "Balle ratée");
+        else marquer(1 - jeu.dernier, "Balle dehors");
+      }
+      return;
+    }
+
+    // Frappe : seulement après exactement 1 rebond (pas de volée)
+    if (jeu.phase === "jeu" && jeu.rebonds === 1) {
+      var rc = 1 - jeu.dernier, plan = rc === 0 ? ZME : ZOP;
+      var passe = rc === 0 ? (pz > plan && b.z <= plan) : (pz < plan && b.z >= plan);
+      if (passe) {
+        var pr = jeu.j[rc];
+        if (Math.abs(b.x - pr.x) < REACH && b.y > -0.05 && b.y < 0.95) frappe(rc);
+      }
+    }
+  }
+
+  // ---------- État compact (dessin et réseau) ----------
+  function r3(v) { return Math.round(v * 1000) / 1000; }
+  function compacter() {
+    return { t: "e", b: [r3(jeu.b.x), r3(jeu.b.y), r3(jeu.b.z)],
+      j: [[r3(jeu.j[0].x), r3(jeu.j[0].y)], [r3(jeu.j[1].x), r3(jeu.j[1].y)]],
+      sw: [r3(jeu.sw[0]), r3(jeu.sw[1])], s: [jeu.s[0], jeu.s[1]],
+      st: [jeu.sets[0], jeu.sets[1]], n: jeu.numSet, h: jeu.historique,
+      ph: jeu.phase, sv: jeu.serveur, w: jeu.w, m: jeu.raison };
+  }
+
+  // ---------- Dessin en perspective ----------
+  var inv = false;
+  function proj(x, y, z) {
+    var d = z + CAMD;
+    if (d < 0.15) return null;
+    return { x: CX + x * F / d, y: HY + (CAMH - y) * F / d, s: F / d };
+  }
+  function V(x, y, z) { return inv ? proj(-x, y, L - z) : proj(x, y, z); }
+
+  function quad(a, b, c, d, couleur) {
+    ctx.fillStyle = couleur;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.closePath(); ctx.fill();
+  }
+  function trait(a, b, largeur) {
+    ctx.lineWidth = largeur; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+
+  function dessinerDecor() {
+    var ciel = ctx.createLinearGradient(0, 0, 0, HY);
+    ciel.addColorStop(0, "#3b0764"); ciel.addColorStop(0.6, "#9d174d"); ciel.addColorStop(1, "#ea580c");
+    ctx.fillStyle = ciel; ctx.fillRect(0, 0, CW, HY + 2);
+    var couleurs = ["rgba(76,29,149,.75)", "rgba(59,7,100,.9)"];
+    for (var c = 0; c < 2; c++) {
+      ctx.fillStyle = couleurs[c]; ctx.beginPath(); ctx.moveTo(0, HY + 2);
+      montagnes[c].forEach(function (pt) { ctx.lineTo(pt[0], pt[1]); });
+      ctx.lineTo(CW, HY + 2); ctx.closePath(); ctx.fill();
+    }
+    var sol = ctx.createLinearGradient(0, HY, 0, CH);
+    sol.addColorStop(0, "#2e1065"); sol.addColorStop(1, "#0f0d1a");
+    ctx.fillStyle = sol; ctx.fillRect(0, HY, CW, CH - HY);
   }
 
   function dessinerTable() {
-    var a = proj(0, 0, 0), b = proj(W, 0, 0), c = proj(W, L, 0), d = proj(0, L, 0);
-    // Ombre sous la table
-    poly([{ x: a.x + 10, y: a.y + 40 }, { x: b.x - 10, y: b.y + 40 }, { x: c.x, y: c.y + 30 }, { x: d.x, y: d.y + 30 }], "rgba(0,0,0,.25)");
-    // Pieds
-    ctx.fillStyle = "#374151";
-    [[0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]].forEach(function (k) {
-      var p = proj(W * k[0], L * k[1], 0);
-      ctx.fillRect(p.x - 4 * p.s, p.y, 8 * p.s, 90 * p.s);
-    });
-    // Épaisseur avant
-    poly([a, b, { x: b.x, y: b.y + 16 }, { x: a.x, y: a.y + 16 }], "#cbd5e1");
-    poly([{ x: a.x, y: a.y + 16 }, { x: b.x, y: b.y + 16 }, { x: b.x, y: b.y + 20 }, { x: a.x, y: a.y + 20 }], "#64748b");
-    // Plateau
-    var g = ctx.createLinearGradient(0, d.y, 0, a.y);
-    g.addColorStop(0, "#1d4ed8"); g.addColorStop(1, "#2563eb");
-    poly([a, b, c, d], g);
-    // Lignes blanches
+    var a = proj(-HW, 0, 0), b = proj(HW, 0, 0), c = proj(HW, 0, L), d = proj(-HW, 0, L);
+    var a2 = proj(-HW, -0.05, 0), b2 = proj(HW, -0.05, 0);
+    quad(a, b, b2, a2, "#0f172a");
+    quad(a, b, c, d, "#1d4ed8");
     ctx.strokeStyle = "rgba(255,255,255,.95)";
-    ligne(a, b, 5); ligne(b, c, 4); ligne(c, d, 3); ligne(d, a, 4);
-    ligne(proj(W / 2, 0, 0), proj(W / 2, L, 0), 2);
+    trait(a, b, 4); trait(b, c, 3); trait(c, d, 2); trait(d, a, 3);
+    trait(proj(0, 0, 0), proj(0, 0, L), 1.5);
   }
 
   function dessinerFilet() {
-    var h = 28;
-    var g1 = proj(-18, L / 2, 0), d1 = proj(W + 18, L / 2, 0), d2 = proj(W + 18, L / 2, h), g2 = proj(-18, L / 2, h);
-    poly([g1, d1, d2, g2], "rgba(15, 23, 42, .45)");
-    ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 1;
-    for (var x = -18; x <= W + 18; x += 12) ligne(proj(x, L / 2, 0), proj(x, L / 2, h), 1);
-    ctx.strokeStyle = "#f8fafc"; ligne(g2, d2, 4);
-    ctx.fillStyle = "#94a3b8";
-    ctx.fillRect(g1.x - 3, g2.y, 6, g1.y - g2.y);
-    ctx.fillRect(d1.x - 3, d2.y, 6, d1.y - d2.y);
+    var g1 = proj(-HW - 0.08, 0, NETZ), g2 = proj(HW + 0.08, 0, NETZ);
+    var h1 = proj(-HW - 0.08, NETH, NETZ), h2 = proj(HW + 0.08, NETH, NETZ);
+    quad(g1, g2, h2, h1, "rgba(255,255,255,.28)");
+    ctx.strokeStyle = "#ffffff"; trait(h1, h2, 3);
+    ctx.strokeStyle = "#cbd5e1"; trait(g1, h1, 3); trait(g2, h2, 3);
   }
 
-  function hauteurBalle(z) { return BR + 70 * Math.abs(Math.cos(Math.PI * z / 300)); }
-
-  function dessinerBalle(bx, bz) {
-    if (bx >= 0 && bx <= W && bz >= 0 && bz <= L) {
-      var o = proj(bx, bz, 0);
-      ctx.fillStyle = "rgba(0,0,0,.3)";
-      ctx.beginPath(); ctx.ellipse(o.x, o.y, BR * o.s * 1.2, BR * o.s * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+  function dessinerBalle(st) {
+    var bx = st.b[0], by = st.b[1], bz = st.b[2];
+    if (Math.abs(bx) <= HW && bz >= 0 && bz <= L && by >= 0) {
+      var o = V(bx, 0, bz);
+      if (o) {
+        ctx.fillStyle = "rgba(0,0,0,.35)";
+        ctx.beginPath(); ctx.ellipse(o.x, o.y, 0.035 * o.s, 0.014 * o.s, 0, 0, Math.PI * 2); ctx.fill();
+      }
     }
-    var p = proj(bx, bz, hauteurBalle(bz));
-    var r = BR * p.s;
-    var g = ctx.createRadialGradient(p.x - r / 3, p.y - r / 3, r / 5, p.x, p.y, r);
-    g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#fbbf24");
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+    var p = V(bx, by, bz);
+    if (!p) return;
+    var r = Math.max(3, 0.032 * p.s);
+    var gr = ctx.createRadialGradient(p.x - r * 0.3, p.y - r * 0.3, r * 0.1, p.x, p.y, r);
+    gr.addColorStop(0, "#ffffff"); gr.addColorStop(1, "#fdba74");
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
   }
 
-  // Raquette de ping-pong : palette ronde + manche en bois
-  function dessinerRaquette(x, z, couleur, angle, alpha) {
-    var p = proj(x, z, 55);
-    var r = 46 * p.s;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.translate(p.x, p.y);
-    ctx.rotate(angle);
-    // Manche
-    var gm = ctx.createLinearGradient(-r * 0.2, 0, r * 0.2, 0);
-    gm.addColorStop(0, "#92400e"); gm.addColorStop(0.5, "#d97706"); gm.addColorStop(1, "#92400e");
-    ctx.fillStyle = gm;
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.16, r * 0.75);
-    ctx.lineTo(r * 0.16, r * 0.75);
-    ctx.lineTo(r * 0.2, r * 1.75);
-    ctx.quadraticCurveTo(0, r * 1.9, -r * 0.2, r * 1.75);
-    ctx.closePath(); ctx.fill();
-    // Bord en bois
-    ctx.fillStyle = "#b45309";
-    ctx.beginPath(); ctx.ellipse(0, 0, r * 1.04, r * 1.1, 0, 0, Math.PI * 2); ctx.fill();
-    // Caoutchouc
-    var gc = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r);
-    gc.addColorStop(0, couleur[0]); gc.addColorStop(1, couleur[1]);
-    ctx.fillStyle = gc;
-    ctx.beginPath(); ctx.ellipse(0, 0, r * 0.95, r * 1.01, 0, 0, Math.PI * 2); ctx.fill();
-    // Reflet
-    ctx.fillStyle = "rgba(255,255,255,.18)";
-    ctx.beginPath(); ctx.ellipse(-r * 0.3, -r * 0.4, r * 0.35, r * 0.2, -0.5, 0, Math.PI * 2); ctx.fill();
+  function dessinerRaquette(pt, couleur, angle) {
+    if (!pt) return;
+    var r = 0.12 * pt.s;
+    ctx.save(); ctx.translate(pt.x, pt.y); ctx.rotate(angle);
+    ctx.fillStyle = "#b45309"; ctx.fillRect(-r * 0.17, r * 0.8, r * 0.34, r * 1.1);
+    ctx.fillStyle = "#78350f"; ctx.fillRect(-r * 0.17, r * 0.8, r * 0.34, r * 0.15);
+    ctx.fillStyle = "#f5deb3"; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.06, r * 1.1, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = couleur; ctx.beginPath(); ctx.ellipse(0, 0, r, r * 1.04, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.beginPath(); ctx.ellipse(-r * 0.3, -r * 0.35, r * 0.4, r * 0.3, -0.5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
-  var dernierBz = null, derniereDir = 0, swingMoi = 0, swingLui = 0;
-
-  function dessiner(e, inverse) {
-    var bx = inverse ? W - e.bx : e.bx;
-    var bz = inverse ? L - e.bz : e.bz;
-    var moi = inverse ? (moiX !== null ? moiX : W - e.p2) : e.p1;
-    var lui = inverse ? W - e.p1 : e.p2;
-
-    // Petit mouvement de frappe
-    if (dernierBz !== null) {
-      var dir = bz - dernierBz;
-      if (derniereDir < 0 && dir > 0 && bz < 120) swingMoi = 12;
-      if (derniereDir > 0 && dir < 0 && bz > L - 120) swingLui = 12;
-      if (dir !== 0) derniereDir = dir;
-    }
-    dernierBz = bz;
-    if (swingMoi > 0) swingMoi--;
-    if (swingLui > 0) swingLui--;
-
+  var hudPrec = "", nomHautTxt = "Adversaire";
+  function dessiner(st, inverse, moi, xLocal) {
+    inv = inverse;
+    var haut = 1 - moi, bas = moi;
+    var zHaut = haut === 0 ? ZME : ZOP, zBas = bas === 0 ? ZME : ZOP;
+    ctx.clearRect(0, 0, CW, CH);
     dessinerDecor();
     dessinerTable();
-    var angleLui = -(lui - W / 2) / W * 0.6 - swingLui * 0.05;
-    dessinerRaquette(lui, Z_LUI, ["#60a5fa", "#1e3a8a"], angleLui, 1);
 
-    if (bz > L / 2) { dessinerBalle(bx, bz); dessinerFilet(); }
-    else { dessinerFilet(); dessinerBalle(bx, bz); }
+    var ph = V(st.j[haut][0], st.j[haut][1], zHaut);
+    dessinerRaquette(ph, "#2563eb", (st.sw[haut] > 0 ? -0.6 : 0) + (ph ? (ph.x - CX) / CX * 0.3 : 0));
 
-    var angleMoi = (moi - W / 2) / W * 0.7 + 0.35 - swingMoi * 0.06;
-    dessinerRaquette(moi, Z_MOI, ["#f87171", "#b91c1c"], angleMoi, 0.92);
+    var bzVue = inverse ? L - st.b[2] : st.b[2];
+    if (bzVue > NETZ) { dessinerBalle(st); dessinerFilet(); }
+    else { dessinerFilet(); dessinerBalle(st); }
 
-    if (e.attente > 0 && !e.fin) {
-      ctx.fillStyle = "rgba(255,255,255,.95)";
-      ctx.font = "bold 40px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Prêt ?", CW / 2, 120);
+    var pb = (xLocal !== null && xLocal !== undefined) ? proj(xLocal, st.j[bas][1], ZME) : V(st.j[bas][0], st.j[bas][1], zBas);
+    var angle = pb ? (pb.x - CX) / CX * 0.6 : 0;
+    if (st.sw[bas] > 0) angle += (pb && pb.x < CX ? 0.7 : -0.7) * (st.sw[bas] / 0.22);
+    dessinerRaquette(pb, "#dc2626", angle);
+
+    var titre = "", sous = "";
+    if (st.ph === "attente") titre = st.sv === moi ? "Touche l'écran pour servir" : "Service de l'adversaire…";
+    if (st.ph === "point") { titre = st.w === moi ? "Point pour toi ! 🎉" : "Point pour l'adversaire"; sous = st.m; }
+    if (titre) {
+      ctx.textAlign = "center"; ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 8;
+      ctx.font = "bold 26px -apple-system, system-ui, sans-serif"; ctx.fillText(titre, CX, 90);
+      if (sous) { ctx.font = "600 17px -apple-system, system-ui, sans-serif"; ctx.fillText(sous, CX, 120); }
+      ctx.shadowBlur = 0;
     }
-    var monScore = inverse ? e.s2 : e.s1;
-    var sonScore = inverse ? e.s1 : e.s2;
-    document.getElementById("scoreTexte").textContent = sonScore + " – " + monScore;
+
+    var hud = nomHautTxt + (st.sv === haut ? " 🏓" : "") + "|" + st.s[haut] + " – " + st.s[bas] + "|" + (st.sv === bas ? "🏓 " : "") + "🔴 Toi" +
+      "|Set " + st.n + " · Sets : " + st.st[haut] + " – " + st.st[bas];
+    if (hud !== hudPrec) {
+      hudPrec = hud;
+      var parts = hud.split("|");
+      $("nomHaut").textContent = parts[0]; $("scoreTexte").textContent = parts[1];
+      $("nomBas").textContent = parts[2]; $("setsTexte").textContent = parts[3];
+    }
   }
 
   // ---------- Contrôles ----------
-  var moiX = null;
-  function positionDoigt(ev) {
+  function xDepuisEcran(clientX) {
     var r = canvas.getBoundingClientRect();
-    var sx = (ev.clientX - r.left) / r.width * CW;
-    var x = W / 2 + (sx - CX) * (Z_MOI + D) / F;
-    return limiter(x, 0, W);
+    var sx = (clientX - r.left) / r.width * CW;
+    return clamp((sx - CX) * (ZME + CAMD) / F, -1.1, 1.1);
   }
-  function surDoigt(ev) {
+  function surDoigt(ev, tap) {
     ev.preventDefault();
-    var x = positionDoigt(ev);
-    if (mode === "invite") moiX = x; else cibleX = x;
+    var x = xDepuisEcran(ev.clientX);
+    if (mode === "invite") moiXVue = x; else cibleMoi = x;
+    if (tap) demanderService();
   }
-  canvas.addEventListener("pointerdown", surDoigt);
-  canvas.addEventListener("pointermove", surDoigt);
+  canvas.addEventListener("pointerdown", function (e) { surDoigt(e, true); });
+  canvas.addEventListener("pointermove", function (e) { surDoigt(e, false); });
+  function demanderService() {
+    if (mode === "invite") {
+      if (etatRecu && etatRecu.ph === "attente" && etatRecu.sv === 1) envoyer({ t: "servir" });
+    } else if (jeu && jeu.phase === "attente" && jeu.serveur === 0) servir(0);
+  }
   document.addEventListener("keydown", function (e) {
     if (e.key === "ArrowLeft") touches.g = true;
     if (e.key === "ArrowRight") touches.d = true;
+    if (e.key === " " && !$("ecranJeu").classList.contains("cache")) { e.preventDefault(); demanderService(); }
   });
   document.addEventListener("keyup", function (e) {
     if (e.key === "ArrowLeft") touches.g = false;
     if (e.key === "ArrowRight") touches.d = false;
   });
 
-  // ---------- Boucle ----------
+  // ---------- Boucle (pas de temps fixe : même vitesse sur tous les écrans) ----------
   function demarrerBoucle() {
-    arreterBoucle();
-    dernierBz = null; derniereDir = 0;
+    arreterBoucle(); accu = 0; dernierT = null;
     function tour(t) {
+      if (dernierT === null) dernierT = t;
+      var dt = Math.min(0.1, (t - dernierT) / 1000); dernierT = t;
       if (mode === "histoire" || mode === "hote") {
-        miseAJour();
-        dessiner(etat, false);
-        if (mode === "hote" && connexion && t - dernierEnvoi > 30) {
-          dernierEnvoi = t;
-          envoyer({ t: "etat", e: etat });
+        if (jeu) {
+          accu += dt;
+          while (accu >= DT && jeu) { pas(); accu -= DT; }
+          if (jeu) dessiner(compacter(), false, 0, null);
+          if (mode === "hote" && jeu && t - dernierEnvoi > 33) { dernierEnvoi = t; envoyer(compacter()); }
         }
       } else if (mode === "invite") {
-        if (touches.g) moiX = limiter((moiX === null ? W / 2 : moiX) - 9, 0, W);
-        if (touches.d) moiX = limiter((moiX === null ? W / 2 : moiX) + 9, 0, W);
-        if (etatRecu) dessiner(etatRecu, true);
-        if (connexion && moiX !== null && t - dernierEnvoi > 30) {
-          dernierEnvoi = t;
-          envoyer({ t: "raquette", x: moiX });
-        }
+        if (touches.g) moiXVue = clamp(moiXVue - 2.2 * dt, -1.1, 1.1);
+        if (touches.d) moiXVue = clamp(moiXVue + 2.2 * dt, -1.1, 1.1);
+        if (etatRecu) dessiner(etatRecu, true, 1, moiXVue);
+        if (t - dernierEnvoi > 33) { dernierEnvoi = t; envoyer({ t: "r", x: r3(moiXVue) }); }
       }
       boucle = requestAnimationFrame(tour);
     }
@@ -518,108 +590,96 @@
 
   // ---------- Mode histoire ----------
   function lancerHistoire(i) {
-    mode = "histoire";
-    paysActuel = i;
-    etat = nouvelEtat(PAYS[i].balle);
-    cibleX = W / 2; erreurIA = 0;
-    document.getElementById("nomHaut").textContent = PAYS[i].drapeau + " " + PAYS[i].nom;
-    document.getElementById("nomBas").textContent = "🔴 Toi";
-    document.getElementById("fin").classList.add("cache");
+    mode = "histoire"; paysActuel = i; NIV = niveau(i);
+    jeu = nouveauJeu(NIV.T); cibleMoi = 0;
+    nomHautTxt = PAYS[i][1] + " " + PAYS[i][0]; hudPrec = "";
+    $("fin").classList.add("cache");
     afficher("ecranJeu");
     demarrerBoucle();
   }
 
   // ---------- Fin de match ----------
+  function detailSets(h, moi) {
+    return h.map(function (s) { return s[moi] + "-" + s[1 - moi]; }).join(", ");
+  }
+  var finAffichee = false;
   function finDeMatch() {
-    var fin = document.getElementById("fin");
-    var titre = document.getElementById("finTitre");
-    var texte = document.getElementById("finTexte");
-    var btnSuivant = document.getElementById("btnSuivant");
-    var btnRejouer = document.getElementById("btnRejouer");
-    btnSuivant.classList.add("cache");
-    btnRejouer.classList.remove("cache");
-
+    var titre = $("finTitre"), texte = $("finTexte");
+    $("btnSuivant").classList.add("cache");
+    $("btnRejouer").classList.remove("cache");
     if (mode === "histoire") {
-      var p = PAYS[paysActuel];
-      if (etat.s1 > etat.s2) {
+      var gagne = jeu.sets[0] > jeu.sets[1];
+      var det = " (sets : " + detailSets(jeu.historique, 0) + ")";
+      if (gagne) {
         if (lireNiveau() <= paysActuel) ecrireNiveau(paysActuel + 1);
         if (paysActuel === PAYS.length - 1) {
           titre.textContent = "🏆 Champion du monde !";
-          texte.textContent = "Tu as battu les 43 pays. Incroyable !";
+          texte.textContent = "Tu as battu les 43 pays. Incroyable !" + det;
         } else {
           titre.textContent = "🎉 Victoire !";
-          texte.textContent = "Tu as battu " + p.drapeau + " " + p.nom + " " + etat.s1 + " à " + etat.s2 + ". Prochain : " + PAYS[paysActuel + 1].drapeau + " " + PAYS[paysActuel + 1].nom;
-          btnSuivant.classList.remove("cache");
+          texte.textContent = "Tu as battu " + PAYS[paysActuel][0] + " " + jeu.sets[0] + " sets à " + jeu.sets[1] + det;
+          $("btnSuivant").classList.remove("cache");
         }
       } else {
         titre.textContent = "😢 Défaite";
-        texte.textContent = p.drapeau + " " + p.nom + " gagne " + etat.s2 + " à " + etat.s1 + ". Réessaie !";
+        texte.textContent = PAYS[paysActuel][0] + " gagne " + jeu.sets[1] + " sets à " + jeu.sets[0] + det + ". Réessaie !";
       }
     } else {
-      var e = mode === "invite" ? etatRecu : etat;
-      var moi = mode === "invite" ? e.s2 : e.s1;
-      var lui = mode === "invite" ? e.s1 : e.s2;
-      titre.textContent = moi > lui ? "🎉 Tu as gagné !" : "😢 Tu as perdu";
-      texte.textContent = "Score : " + moi + " à " + lui;
-      if (mode === "invite") btnRejouer.classList.add("cache");
+      var st = mode === "invite" ? etatRecu : compacter();
+      var moi = mode === "invite" ? 1 : 0;
+      var a = st.st[moi], b = st.st[1 - moi];
+      titre.textContent = a > b ? "🎉 Tu as gagné !" : "😢 Tu as perdu";
+      texte.textContent = a + " sets à " + b + " (sets : " + detailSets(st.h, moi) + ")";
+      if (mode === "invite") $("btnRejouer").classList.add("cache");
     }
-    fin.classList.remove("cache");
+    $("fin").classList.remove("cache");
   }
-
-  document.getElementById("btnSuivant").addEventListener("click", function () { lancerHistoire(paysActuel + 1); });
-  document.getElementById("btnRejouer").addEventListener("click", function () {
+  $("btnSuivant").addEventListener("click", function () { lancerHistoire(paysActuel + 1); });
+  $("btnRejouer").addEventListener("click", function () {
     if (mode === "histoire") lancerHistoire(paysActuel);
     else if (mode === "hote") demarrerMatchEnLigne();
   });
-  document.getElementById("btnFinMenu").addEventListener("click", quitterTout);
-  document.getElementById("btnAbandon").addEventListener("click", quitterTout);
-
+  $("btnFinMenu").addEventListener("click", quitterTout);
+  $("btnAbandon").addEventListener("click", quitterTout);
   function quitterTout() {
-    arreterBoucle();
-    fermerReseau();
-    mode = null;
-    document.getElementById("fin").classList.add("cache");
+    arreterBoucle(); fermerReseau(); mode = null; jeu = null;
+    $("fin").classList.add("cache");
     afficher("ecranMenu");
   }
 
   // ---------- Mode ami (PeerJS chargé seulement ici) ----------
   var peer = null, connexion = null, etatRecu = null, codeActuel = "";
-  var LETTRES = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-  var PREFIXE = "gamehublirone-pingpong-";
+  var LETTRES = "ABCDEFGHJKLMNPQRSTUVWXYZ", PREFIXE = "gamehublirone-pingpong-";
 
   function chargerPeerJS(suite) {
     if (window.Peer) { suite(); return; }
     var s = document.createElement("script");
     s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
-    s.onload = function () { suite(); };
-    s.onerror = function () { montrerErreur("Impossible de charger le mode en ligne. Vérifie ta connexion Internet, puis réessaie."); };
+    s.onload = suite;
+    s.onerror = function () { montrerErreur("Impossible de charger le mode en ligne. Vérifie ta connexion Internet, puis réessaie."); $("btnCreer").disabled = false; };
     document.head.appendChild(s);
   }
-  function nouveauCode() {
-    var c = "";
-    for (var i = 0; i < 5; i++) c += LETTRES[Math.floor(Math.random() * LETTRES.length)];
-    return c;
-  }
+  function nouveauCode() { var c = ""; for (var i = 0; i < 5; i++) c += LETTRES[Math.floor(Math.random() * LETTRES.length)]; return c; }
   function envoyer(msg) { try { if (connexion && connexion.open) connexion.send(msg); } catch (e) {} }
   function fermerReseau() {
     try { if (connexion) connexion.close(); } catch (e) {}
     try { if (peer) peer.destroy(); } catch (e) {}
-    connexion = null; peer = null; etatRecu = null; moiX = null;
+    connexion = null; peer = null; etatRecu = null;
   }
 
-  document.getElementById("btnAmi").addEventListener("click", function () {
+  $("btnAmi").addEventListener("click", function () {
     cacherErreur();
-    document.getElementById("zoneCode").classList.add("cache");
-    document.getElementById("btnCreer").disabled = false;
-    document.getElementById("infoInvite").textContent = "";
+    $("zoneCode").classList.add("cache");
+    $("btnCreer").disabled = false;
+    $("infoInvite").textContent = "";
     afficher("ecranAmi");
   });
-  document.getElementById("btnQuitterAmi").addEventListener("click", quitterTout);
+  $("btnQuitterAmi").addEventListener("click", quitterTout);
 
-  document.getElementById("btnCreer").addEventListener("click", function () {
-    cacherErreur();
-    this.disabled = true;
-    document.getElementById("infoHote").textContent = "Connexion…";
+  $("btnCreer").addEventListener("click", function () {
+    cacherErreur(); this.disabled = true;
+    $("infoHote").textContent = "Connexion…";
+    $("zoneCode").classList.remove("cache");
     chargerPeerJS(function () { creerHote(0); });
   });
 
@@ -628,52 +688,48 @@
     codeActuel = nouveauCode();
     peer = new window.Peer(PREFIXE + codeActuel);
     peer.on("open", function () {
-      document.getElementById("texteCode").textContent = codeActuel;
-      document.getElementById("zoneCode").classList.remove("cache");
-      document.getElementById("infoHote").textContent = "En attente de ton ami… Garde cette page ouverte.";
+      $("texteCode").textContent = codeActuel;
+      $("zoneCode").classList.remove("cache");
+      $("infoHote").textContent = "En attente de ton ami… Garde cette page ouverte.";
     });
     peer.on("connection", function (c) {
       if (connexion && connexion.open) { c.close(); return; }
       connexion = c;
       c.on("open", function () { mode = "hote"; demarrerMatchEnLigne(); });
       c.on("data", function (msg) {
-        if (msg && msg.t === "raquette" && etat) etat.p2 = limiter(W - msg.x, 0, W);
+        if (!msg || !jeu) return;
+        if (msg.t === "r") jeu.j[1].tx = clamp(-msg.x, -1.1, 1.1);
+        if (msg.t === "servir") servir(1);
       });
-      c.on("close", function () { deconnexion(); });
+      c.on("close", deconnexion);
     });
     peer.on("error", function (err) {
       if (err.type === "unavailable-id" && essai < 3) { creerHote(essai + 1); return; }
       montrerErreur("Problème de connexion (" + err.type + "). Réessaie, ou change de réseau Wi-Fi.");
-      document.getElementById("btnCreer").disabled = false;
+      $("btnCreer").disabled = false;
     });
   }
 
   function demarrerMatchEnLigne() {
-    etat = nouvelEtat(6);
-    cibleX = W / 2;
-    document.getElementById("nomHaut").textContent = "🔵 Ton ami";
-    document.getElementById("nomBas").textContent = "🔴 Toi";
-    document.getElementById("fin").classList.add("cache");
+    jeu = nouveauJeu(0.6); cibleMoi = 0;
+    nomHautTxt = "🔵 Ton ami"; hudPrec = "";
+    $("fin").classList.add("cache");
     afficher("ecranJeu");
     demarrerBoucle();
   }
 
-  document.getElementById("btnPartager").addEventListener("click", function () {
+  $("btnPartager").addEventListener("click", function () {
     var lien = location.href.split("?")[0].split("#")[0] + "?code=" + codeActuel;
     var texte = "Viens jouer au Ping-Pong avec moi ! Code : " + codeActuel;
-    if (navigator.share) {
-      navigator.share({ title: "Ping-Pong Mondial", text: texte, url: lien }).catch(function () {});
-    } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(texte + " " + lien).then(function () {
-        document.getElementById("infoHote").textContent = "Lien copié ! Colle-le dans un message à ton ami.";
-      }).catch(function () {});
-    }
+    if (navigator.share) navigator.share({ title: "Ping-Pong Mondial", text: texte, url: lien }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(texte + " " + lien).then(function () {
+      $("infoHote").textContent = "Lien copié ! Colle-le dans un message à ton ami.";
+    }).catch(function () {});
   });
 
-  document.getElementById("btnRejoindre").addEventListener("click", function () {
+  $("btnRejoindre").addEventListener("click", function () {
     cacherErreur();
-    var code = document.getElementById("champCode").value.trim().toUpperCase();
-    var info = document.getElementById("infoInvite");
+    var code = $("champCode").value.trim().toUpperCase(), info = $("infoInvite");
     if (!/^[A-Z]{5}$/.test(code)) { info.textContent = "Le code doit contenir 5 lettres."; return; }
     info.textContent = "Connexion…";
     chargerPeerJS(function () { rejoindre(code); });
@@ -681,29 +737,24 @@
 
   function rejoindre(code) {
     fermerReseau();
-    var info = document.getElementById("infoInvite");
+    var info = $("infoInvite");
     peer = new window.Peer();
     peer.on("open", function () {
-      connexion = peer.connect(PREFIXE + code, { reliable: false });
+      connexion = peer.connect(PREFIXE + code, { serialization: "json" });
       connexion.on("open", function () {
-        mode = "invite";
-        moiX = W / 2;
-        etatRecu = nouvelEtat(6);
-        document.getElementById("nomHaut").textContent = "🔵 Ton ami";
-        document.getElementById("nomBas").textContent = "🔴 Toi";
-        document.getElementById("fin").classList.add("cache");
+        mode = "invite"; moiXVue = 0; finAffichee = false;
+        nomHautTxt = "🔵 Ton ami"; hudPrec = "";
+        $("fin").classList.add("cache");
         afficher("ecranJeu");
         demarrerBoucle();
       });
       connexion.on("data", function (msg) {
-        if (msg && msg.t === "etat") {
-          var avant = etatRecu && etatRecu.fin;
-          etatRecu = msg.e;
-          if (etatRecu.fin && !avant) finDeMatch();
-          if (!etatRecu.fin) document.getElementById("fin").classList.add("cache");
-        }
+        if (!msg || msg.t !== "e") return;
+        etatRecu = msg;
+        if (msg.ph === "finie" && !finAffichee) { finAffichee = true; finDeMatch(); }
+        if (msg.ph !== "finie" && finAffichee) { finAffichee = false; $("fin").classList.add("cache"); }
       });
-      connexion.on("close", function () { deconnexion(); });
+      connexion.on("close", deconnexion);
     });
     peer.on("error", function (err) {
       if (err.type === "peer-unavailable") info.textContent = "Code introuvable. Vérifie le code, et que ton ami a bien la page ouverte.";
@@ -713,20 +764,16 @@
 
   function deconnexion() {
     if (mode === "hote" || mode === "invite") {
-      arreterBoucle();
-      montrerErreur("Ton ami s'est déconnecté.");
-      fermerReseau();
-      mode = null;
+      arreterBoucle(); fermerReseau(); mode = null; jeu = null;
+      $("fin").classList.add("cache");
       afficher("ecranMenu");
+      montrerErreur("Ton ami s'est déconnecté.");
     }
   }
 
-  var params = new URLSearchParams(location.search);
-  var codeLien = (params.get("code") || "").toUpperCase();
-  if (/^[A-Z]{5}$/.test(codeLien)) {
-    document.getElementById("champCode").value = codeLien;
-    afficher("ecranAmi");
-  }
+  // Code reçu dans un lien partagé
+  var codeLien = (new URLSearchParams(location.search).get("code") || "").toUpperCase();
+  if (/^[A-Z]{5}$/.test(codeLien)) { $("champCode").value = codeLien; afficher("ecranAmi"); }
 })();
 </script>
 </body>
