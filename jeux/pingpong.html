@@ -7,7 +7,7 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; background: #0f0d1a; color: #f5f3ff; line-height: 1.4; }
-  .page { max-width: 900px; margin: 0 auto; padding: 14px; }
+  .page { max-width: 1000px; margin: 0 auto; padding: 10px; }
   .haut { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
   .haut a { color: #c4b5fd; text-decoration: none; font-weight: 600; }
   .haut strong { font-size: 1.2rem; }
@@ -19,6 +19,7 @@
   .btn { border: none; border-radius: 12px; padding: 13px 20px; font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; color: #fff; background: #6d28d9; }
   .btn.vert { background: #14b8a6; color: #0f0d1a; }
   .btn.gris { background: #3b3358; }
+  .btn.petit { padding: 8px 14px; font-size: .95rem; }
   .btn:disabled { opacity: .4; cursor: default; }
   .ligne { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   input { flex: 1; min-width: 140px; padding: 13px; border-radius: 12px; border: 2px solid #4c3d8f; background: #14112a; color: #fff; font: inherit; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 3px; }
@@ -36,20 +37,20 @@
   .erreur { background: #7f1d1d; border: 2px solid #ef4444; border-radius: 12px; padding: 12px; margin-bottom: 12px; display: none; }
   .cache { display: none !important; }
   #ecranJeu { text-align: center; }
-  .scores { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px; font-size: 1.1rem; }
+  .scores { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 1.05rem; max-width: 760px; margin: 0 auto; }
   .scores span { font-weight: 700; }
   #scoreTexte { font-size: 1.6rem; color: #facc15; }
-  #setsTexte { color: #c4b5fd; font-weight: 700; margin-bottom: 8px; }
-  .zoneCanvas { position: relative; display: inline-block; width: 100%; max-width: calc(70vh * 0.75); }
+  #setInfo { color: #c4b5fd; font-weight: 700; margin: 2px 0 6px; }
+  .zoneCanvas { position: relative; display: inline-block; width: 100%; max-width: calc((100vh - 150px) * 0.857); max-width: calc((100dvh - 150px) * 0.857); }
   canvas { width: 100%; display: block; border-radius: 16px; touch-action: none; background: #1e1b2e; }
-  .fin { position: absolute; inset: 0; background: rgba(15, 13, 26, .88); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; }
+  .fin { position: absolute; inset: 0; background: rgba(15, 13, 26, .9); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; }
   .fin h2 { font-size: 2rem; }
   .aide { color: #c4b5fd; font-size: .95rem; margin-top: 8px; }
 </style>
 </head>
 <body>
 <div class="page">
-  <div class="haut">
+  <div class="haut" id="barreHaut">
     <a id="lienRetour" href="../index.html">← Retour à GameHub</a>
     <strong>🏓 Ping-Pong Mondial</strong>
   </div>
@@ -72,8 +73,7 @@
       <p>Crée une partie et envoie le code à ton ami, ou rejoins sa partie.</p>
       <button class="btn" id="btnAmi">Jouer contre un ami</button>
     </div>
-    <p class="aide">Glisse ton doigt pour bouger ta raquette : elle frappe toute seule quand la balle arrive. Touche l'écran pour servir. Pour viser sur le côté, frappe avec le bord de la raquette.<br>
-    Règles officielles : les points comptent 1 par 1. Un set se joue en 11 points, avec 2 points d'écart (à 10-10, on continue : 12-10, 13-11…). Le match se joue en 3 sets : le premier à gagner 2 sets gagne. Le service change tous les 2 points, puis à chaque point à partir de 10-10. Un seul rebond de chaque côté.</p>
+    <p class="aide">🎮 <b>Contrôles :</b> ta raquette suit ton doigt partout (gauche, droite, avant, arrière). Place-la sur le chemin de la balle après son rebond. Glisse vers l'avant au moment du coup pour frapper plus fort, sur le côté pour viser. Touche l'écran pour servir.<br>📏 <b>Règles :</b> un rebond de chaque côté, service qui change tous les 2 points (à chaque point à partir de 10-10), sets en 11 points avec 2 points d'écart, match en 3 sets gagnants à 2.</p>
   </div>
 
   <!-- HISTOIRE -->
@@ -121,12 +121,13 @@
       <span id="scoreTexte">0 – 0</span>
       <span id="nomBas">Toi</span>
     </div>
-    <div id="setsTexte">Set 1 · Sets : 0 – 0</div>
+    <div id="setInfo">Set 1 · Sets : 0 – 0</div>
     <div class="zoneCanvas">
       <canvas id="table"></canvas>
       <div class="fin cache" id="fin">
         <h2 id="finTitre">Victoire !</h2>
         <p id="finTexte"></p>
+        <p id="finSets"></p>
         <div class="ligne" style="justify-content:center">
           <button class="btn vert" id="btnSuivant">Pays suivant ➜</button>
           <button class="btn" id="btnRejouer">↻ Rejouer</button>
@@ -134,8 +135,8 @@
         </div>
       </div>
     </div>
-    <div style="margin-top:10px">
-      <button class="btn gris" id="btnAbandon">✕ Quitter le match</button>
+    <div style="margin-top:8px">
+      <button class="btn gris petit" id="btnAbandon">✕ Quitter le match</button>
     </div>
   </div>
 </div>
@@ -161,6 +162,7 @@
   var ecrans = ["ecranMenu", "ecranHistoire", "ecranAmi", "ecranJeu"];
   function afficher(id) {
     ecrans.forEach(function (e) { $(e).classList.toggle("cache", e !== id); });
+    $("barreHaut").classList.toggle("cache", id === "ecranJeu");
     window.scrollTo(0, 0);
   }
   document.querySelectorAll("[data-menu]").forEach(function (b) {
@@ -179,12 +181,12 @@
     ["États-Unis","🇺🇸"],["France","🇫🇷"],["Suède","🇸🇪"],["Allemagne","🇩🇪"],["Singapour","🇸🇬"],
     ["Corée du Sud","🇰🇷"],["Japon","🇯🇵"],["Chine","🇨🇳"]
   ];
-  // T = temps de vol de la balle (plus petit = plus rapide)
+  // T = temps de vol (plus petit = plus rapide), vit = vitesse de déplacement du robot
   function niveau(i) {
     var k = i / (PAYS.length - 1);
-    return { T: 0.74 - 0.26 * k, vit: 1.3 + 2.4 * k, err: 0.04 + 0.30 * (1 - k), amp: 0.35 + 0.33 * k, faute: 0.03 + 0.20 * (1 - k) };
+    return { T: 0.62 - 0.2 * k, vit: 1.2 + 2.2 * k, err: 0.3 - 0.26 * k, amp: 0.35 + 0.35 * k, faute: 0.2 - 0.17 * k };
   }
-  var CLE = "pp_niveau_v6";
+  var CLE = "pp_niveau_v7";
   function lireNiveau() { try { return parseInt(localStorage.getItem(CLE) || "0", 10) || 0; } catch (e) { return 0; } }
   function ecrireNiveau(n) { try { localStorage.setItem(CLE, String(n)); } catch (e) {} }
 
@@ -211,11 +213,10 @@
   });
 
   // ---------- Constantes (en mètres, comme une vraie table) ----------
-  var CW = 480, CH = 640;
-  var L = 2.74, HW = 0.7625, NETZ = L / 2, NETH = 0.1525, G = 9.8, E = 0.86;
-  var ZME = -0.15, ZOP = L + 0.15, REACH = 0.27, DT = 1 / 60;
-  var CAMH = 1.0, CAMD = 1.1, F = 330, CX = CW / 2, HY = 200;
-  var POINTS_SET = 11, SETS_GAGNANTS = 2; // match en 3 sets : 2 sets gagnants
+  var CW = 600, CH = 700, CX = 300, HY = 150;
+  var CAMH = 0.95, CAMD = 1.25, F = 420, RY = 0.18;
+  var L = 2.74, HW = 0.7625, NETZ = L / 2, NETH = 0.1525, G = 9.8, E = 0.88;
+  var DT = 1 / 120, ZMIN = -0.55, ZMAX = 0.95, ZOPF = L + 0.2, REACH = 0.2;
 
   var canvas = $("table"), ctx = canvas.getContext("2d");
   var DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -225,25 +226,60 @@
   // Montagnes du décor
   var montagnes = [[], []];
   for (var mx = 0; mx <= CW + 40; mx += 30) {
-    montagnes[0].push([mx, HY - 40 - 35 * Math.abs(Math.sin(mx * 0.013)) - 20 * Math.abs(Math.sin(mx * 0.041))]);
-    montagnes[1].push([mx, HY - 15 - 25 * Math.abs(Math.sin(mx * 0.021 + 1)) - 12 * Math.abs(Math.sin(mx * 0.067))]);
+    montagnes[0].push([mx, HY - 35 - 30 * Math.abs(Math.sin(mx * 0.011)) - 18 * Math.abs(Math.sin(mx * 0.037))]);
+    montagnes[1].push([mx, HY - 12 - 22 * Math.abs(Math.sin(mx * 0.019 + 1)) - 10 * Math.abs(Math.sin(mx * 0.061))]);
   }
 
   // ---------- État ----------
   var mode = null, paysActuel = 0, NIV = null, jeu = null;
-  var cibleMoi = 0, moiXVue = 0, touches = { g: false, d: false };
+  var cible = { x: 0, z: -0.3 }, moi = { x: 0, z: -0.3 };
+  var touches = { g: false, d: false, h: false, b: false };
   var boucle = null, accu = 0, dernierT = null, dernierEnvoi = 0;
 
-  function nouveauJeu(T) {
+  function nouveauJeu() {
     var premier = Math.random() < 0.5 ? 0 : 1;
-    return { b: { x: 0, y: 0.3, z: ZME, vx: 0, vy: 0, vz: 0 },
-      j: [{ x: 0, tx: 0, vx: 0, y: 0.25 }, { x: 0, tx: 0, vx: 0, y: 0.25 }],
-      s: [0, 0], sets: [0, 0], numSet: 1, finSet: false, historique: [],
-      premier: premier, serveur: premier, phase: "attente", dernier: 0, rebonds: 0,
-      timer: 1.2, raison: "", w: -1, fin: false, T: T, echange: 0, sw: [0, 0], errIA: 0 };
+    return {
+      b: { x: 0, y: 0.3, z: -0.3, vx: 0, vy: 0, vz: 0 },
+      j: [{ x: 0, z: -0.3, tx: 0, tz: -0.3, vx: 0, vz: 0 }, { x: 0, z: ZOPF, tx: 0, tz: ZOPF, vx: 0, vz: 0 }],
+      s: [0, 0], sets: [0, 0], setNum: 1, histo: [], premierSet: premier, serveur: premier,
+      phase: "attente", timer: 1.2, dernier: premier, rebonds: 0, sb: false,
+      raison: "", w: -1, fin: false, finSet: false, echange: 0, sw: [0, 0], errIA: 0
+    };
   }
 
-  // Trajectoire pour que la balle touche la table en (tx, tz) après T secondes, au-dessus du filet
+  // Passage au repère du joueur i (le joueur 1 voit la table retournée)
+  function propre(i, x) { return i === 0 ? x : -x; }
+  function propreZ(i, z) { return i === 0 ? z : L - z; }
+  function estRobot(i) { return i === 1 && mode === "histoire"; }
+
+  // ---------- Service : 1er rebond chez le serveur, puis chez l'adversaire----------
+  function servir(i) {
+    if (!jeu || jeu.phase !== "attente" || jeu.serveur !== i) return;
+    var p = jeu.j[i];
+    var x0 = clamp(propre(i, p.x), -0.6, 0.6), z0 = Math.min(propreZ(i, p.z), -0.1), y0 = 0.3;
+    var tx = estRobot(i) ? (Math.random() * 2 - 1) * 0.55
+                         : clamp(x0 * 0.3 + propre(i, p.vx) * 0.12 + (Math.random() - 0.5) * 0.3, -0.6, 0.6);
+    var zt = L - 0.35 - Math.random() * 0.5, z1 = 0.45;
+    var best = null, bestErr = 1e9;
+    for (var vz = 2; vz <= 7.01; vz += 0.05) {
+      var t1 = (z1 - z0) / vz, vy = (0.5 * G * t1 * t1 - y0) / t1;
+      var vyb = -E * (vy - G * t1), vz2 = vz * 0.96;
+      if (vyb <= 0) continue;
+      var t2 = 2 * vyb / G, tn = (NETZ - z1) / vz2, yn = vyb * tn - 0.5 * G * tn * tn;
+      if (tn >= t2 || yn < NETH + 0.03) continue;
+      var err = Math.abs(z1 + vz2 * t2 - zt);
+      if (err < bestErr) { bestErr = err; best = { vz: vz, vy: vy, t1: t1, t2: t2 }; }
+    }
+    if (!best) best = { vz: 3.5, vy: -0.35, t1: (z1 - z0) / 3.5, t2: 0.43 };
+    var vx = (tx - x0) / (best.t1 + 0.96 * best.t2);
+    var b = jeu.b;
+    b.x = propre(i, x0); b.y = y0; b.z = propreZ(i, z0);
+    b.vx = propre(i, vx); b.vy = best.vy; b.vz = i === 0 ? best.vz : -best.vz;
+    jeu.phase = "service"; jeu.sb = false; jeu.dernier = i; jeu.rebonds = 0; jeu.echange = 0; jeu.sw[i] = 0.2;
+    if (i === 0 && mode === "histoire") jeu.errIA = (Math.random() * 2 - 1) * NIV.err;
+  }
+
+  // Trajectoire pour toucher la table en (tx, tz) après T secondes, au-dessus du filet
   function viser(tx, tz, T) {
     var b = jeu.b, vx, vy, vz;
     for (var k = 0; k < 40; k++) {
@@ -251,108 +287,115 @@
       var tn = (NETZ - b.z) / vz;
       if (tn > 0 && tn < T) {
         var yn = b.y + vy * tn - 0.5 * G * tn * tn;
-        if (yn < NETH + 0.06) { T += 0.04; continue; }
+        if (yn < NETH + 0.05) { T += 0.03; continue; }
       }
       break;
     }
     b.vx = vx; b.vy = vy; b.vz = vz;
   }
 
-  function servir(i) {
-    if (!jeu || jeu.phase !== "attente" || jeu.serveur !== i) return;
-    jeu.dernier = i; jeu.rebonds = 0; jeu.echange = 0; jeu.phase = "service"; jeu.sw[i] = 0.22;
-    // 1er rebond sur sa propre moitié (règle du service)
-    viser(jeu.j[i].x * 0.5, i === 0 ? 0.5 : L - 0.5, 0.34);
-  }
-
+  // ---------- Frappe ----------
   function frappe(i) {
-    var b = jeu.b, p = jeu.j[i], tx, tz;
-    var T = jeu.T * Math.max(0.8, 1 - 0.012 * jeu.echange);
-    jeu.dernier = i; jeu.rebonds = 0; jeu.echange++; jeu.sw[i] = 0.22;
-    var humain = (i === 0) || mode === "hote";
-    if (humain) {
-      tx = clamp(b.x * 0.25 + (b.x - p.x) * 1.6 + p.vx * 0.12, -0.95, 0.95);
-      tz = i === 0 ? L - 0.35 - Math.random() * 0.55 : 0.35 + Math.random() * 0.55;
+    var b = jeu.b, p = jeu.j[i], tx, tz, T;
+    var rally = Math.max(0.85, 1 - 0.01 * jeu.echange);
+    if (!estRobot(i)) {
+      var bx = propre(i, b.x), px = propre(i, p.x);
+      var avant = i === 0 ? p.vz : -p.vz, cote = propre(i, p.vx);
+      var force = clamp(avant, 0, 9);
+      var txo = clamp(bx * 0.25 + (bx - px) * 1.4 + cote * 0.12, -0.74, 0.74);
+      var tzo = NETZ + 0.5 + force * 0.1 + Math.random() * 0.15; // trop fort = balle longue
+      T = clamp(0.6 - force * 0.022, 0.4, 0.6) * rally;
+      tx = propre(i, txo); tz = propreZ(i, tzo);
       if (i === 0 && mode === "histoire") jeu.errIA = (Math.random() * 2 - 1) * NIV.err;
     } else {
       tx = (Math.random() * 2 - 1) * NIV.amp;
-      tz = 0.35 + Math.random() * 0.55;
+      tz = 0.3 + Math.random() * 0.65;
+      T = NIV.T * rally;
       if (Math.random() < NIV.faute) {
-        if (Math.random() < 0.5) tx = (Math.random() < 0.5 ? -1 : 1) * (0.85 + Math.random() * 0.2);
-        else tz = -0.3;
+        if (Math.random() < 0.5) tx = (Math.random() < 0.5 ? -1 : 1) * (0.82 + Math.random() * 0.2);
+        else tz = -0.25;
       }
     }
-    b.y = Math.max(b.y, 0.05);
+    b.y = Math.max(b.y, 0.03);
+    jeu.dernier = i; jeu.rebonds = 0; jeu.phase = "jeu"; jeu.echange++; jeu.sw[i] = 0.2;
     viser(tx, tz, T);
   }
 
-  // Un point = +1. Set gagné à 11 avec 2 points d'écart. Match gagné à 2 sets.
+  // ---------- Score : sets de 11, 2 points d'écart, 2 sets gagnants ----------
   function marquer(w, raison) {
-    if (jeu.phase === "point" || jeu.phase === "finie") return;
-    jeu.s[w]++; jeu.phase = "point"; jeu.timer = 1.4; jeu.raison = raison; jeu.w = w;
+    if (jeu.phase === "point" || jeu.phase === "set" || jeu.phase === "finie") return;
+    jeu.s[w]++;
+    jeu.phase = "point"; jeu.timer = 1.3; jeu.raison = raison; jeu.w = w;
     var a = jeu.s[w], o = jeu.s[1 - w];
-    if (a >= POINTS_SET && a - o >= 2) {
+    if (a >= 11 && a - o >= 2) {
       jeu.sets[w]++;
-      jeu.historique.push([jeu.s[0], jeu.s[1]]);
-      jeu.timer = 2.4;
-      if (jeu.sets[w] >= SETS_GAGNANTS) { jeu.fin = true; jeu.raison = raison + " · Match terminé !"; }
-      else { jeu.finSet = true; jeu.raison = raison + " · Set " + jeu.numSet + " terminé (" + a + "-" + o + ")"; }
-    } else if (a >= 10 && o >= 10) {
-      jeu.raison = raison + (a === o ? " · Égalité, il faut 2 points d'écart" : " · Avantage");
+      jeu.histo.push([jeu.s[0], jeu.s[1]]);
+      if (jeu.sets[w] >= 2) jeu.fin = true; else jeu.finSet = true;
     }
   }
-
-  function apresPoint() {
-    if (jeu.fin) { jeu.phase = "finie"; if (mode === "hote") envoyer(compacter()); finDeMatch(); return; }
-    if (jeu.finSet) {
-      // Nouveau set : les points repartent à 0, et l'autre joueur sert en premier
-      jeu.finSet = false; jeu.numSet++; jeu.s = [0, 0]; jeu.premier = 1 - jeu.premier;
-    }
-    var a = jeu.s[0], o = jeu.s[1], t = a + o;
-    // Service : change tous les 2 points, puis à chaque point à partir de 10-10
-    var tours = (a >= 10 && o >= 10) ? (10 + (t - 20)) : Math.floor(t / 2);
-    jeu.serveur = (jeu.premier + tours) % 2;
+  function majServeur() {
+    var s0 = jeu.s[0], s1 = jeu.s[1], t = s0 + s1;
+    var tours = (s0 >= 10 && s1 >= 10) ? 10 + (t - 20) : Math.floor(t / 2);
+    jeu.serveur = (jeu.premierSet + tours) % 2;
     jeu.phase = "attente"; jeu.timer = 1.0; jeu.w = -1; jeu.raison = "";
   }
+  function apresPoint() {
+    if (jeu.fin) { jeu.phase = "finie"; if (mode === "hote") envoyer(compacter()); finDeMatch(); return; }
+    if (jeu.finSet) { jeu.phase = "set"; jeu.timer = 2.2; return; }
+    majServeur();
+  }
+  function nouveauSet() {
+    jeu.s = [0, 0]; jeu.setNum++; jeu.premierSet = 1 - jeu.premierSet; jeu.finSet = false;
+    majServeur();
+  }
 
+  // ---------- Robot ----------
   function iaBouger(p) {
-    var b = jeu.b, cible = 0;
+    var b = jeu.b, c = 0;
     if ((jeu.phase === "jeu" || jeu.phase === "service") && jeu.dernier === 0 && b.vz > 0) {
-      var t = (ZOP - b.z) / b.vz;
-      cible = b.x + b.vx * t + jeu.errIA;
-    } else if (jeu.phase === "attente" && jeu.serveur === 1) cible = p.x;
+      var t = (p.z - b.z) / b.vz;
+      c = b.x + b.vx * t + jeu.errIA;
+    } else if (jeu.phase === "attente" && jeu.serveur === 1) c = p.x;
     var m = NIV.vit * DT;
-    p.x = clamp(p.x + clamp(cible - p.x, -m, m), -1.1, 1.1);
+    p.x = clamp(p.x + clamp(c - p.x, -m, m), -1.2, 1.2);
+    p.z = ZOPF;
   }
 
   function majRaquettes() {
-    if (touches.g) cibleMoi -= 2.2 * DT;
-    if (touches.d) cibleMoi += 2.2 * DT;
-    cibleMoi = clamp(cibleMoi, -1.1, 1.1);
-    jeu.j[0].tx = cibleMoi;
+    if (mode !== "invite") {
+      if (touches.g) cible.x -= 1.8 * DT;
+      if (touches.d) cible.x += 1.8 * DT;
+      if (touches.h) cible.z += 1.5 * DT;
+      if (touches.b) cible.z -= 1.5 * DT;
+      cible.x = clamp(cible.x, -1.2, 1.2); cible.z = clamp(cible.z, ZMIN, ZMAX);
+      jeu.j[0].tx = cible.x; jeu.j[0].tz = cible.z;
+    }
     for (var i = 0; i < 2; i++) {
-      var p = jeu.j[i], avant = p.x;
-      if (i === 1 && mode === "histoire") iaBouger(p);
-      else p.x += (p.tx - p.x) * 0.35;
-      p.vx = (p.x - avant) / DT;
-      var b = jeu.b, proche = i === 0 ? b.z < 1.2 : b.z > L - 1.2;
-      var ty = proche ? clamp(b.y, 0.1, 0.6) : 0.25;
-      p.y += (ty - p.y) * 0.2;
+      var p = jeu.j[i], ax = p.x, az = p.z;
+      if (estRobot(i)) iaBouger(p);
+      else { p.x += (p.tx - p.x) * 0.6; p.z += (p.tz - p.z) * 0.6; }
+      p.vx = p.vx * 0.75 + ((p.x - ax) / DT) * 0.25;
+      p.vz = p.vz * 0.75 + ((p.z - az) / DT) * 0.25;
       if (jeu.sw[i] > 0) jeu.sw[i] -= DT;
     }
   }
 
+  // ---------- Physique (un pas = 1/120 s) ----------
   function pas() {
     majRaquettes();
     var b = jeu.b;
     if (jeu.phase === "finie") return;
+    if (jeu.phase === "set") { jeu.timer -= DT; if (jeu.timer <= 0) nouveauSet(); return; }
     if (jeu.phase === "attente") {
-      var s = jeu.serveur, p = jeu.j[s];
-      b.x = p.x; b.y = 0.3; b.z = s === 0 ? ZME : ZOP; b.vx = b.vy = b.vz = 0;
+      var s = jeu.serveur, sp = jeu.j[s];
+      b.x = clamp(sp.x, -0.6, 0.6); b.y = 0.3;
+      b.z = s === 0 ? Math.min(sp.z, -0.1) : Math.max(sp.z, L + 0.1);
+      b.vx = b.vy = b.vz = 0;
       jeu.timer -= DT;
-      if (s === 1 && mode === "histoire" && jeu.timer <= 0) servir(1);
+      if (estRobot(s) && jeu.timer <= 0) servir(1);
       return;
     }
+
     var py = b.y, pz = b.z;
     b.vy -= G * DT; b.x += b.vx * DT; b.y += b.vy * DT; b.z += b.vz * DT;
     if (b.y < -0.76) { b.y = -0.76; b.vy = Math.abs(b.vy) * 0.45; b.vx *= 0.8; b.vz *= 0.8; }
@@ -361,7 +404,7 @@
 
     // Filet
     if ((pz - NETZ) * (b.z - NETZ) <= 0 && pz !== b.z && b.y < NETH && b.y > -0.02 && Math.abs(b.x) < HW + 0.15) {
-      b.z = pz; b.vz = -b.vz * 0.15; b.vx *= 0.3;
+      b.z = pz; b.vz = -b.vz * 0.2; b.vx *= 0.3;
       marquer(1 - jeu.dernier, "Filet");
       return;
     }
@@ -373,16 +416,15 @@
         var cote = b.z < NETZ ? 0 : 1;
         b.y = 0; b.vy = -b.vy * E; b.vx *= 0.96; b.vz *= 0.96;
         if (jeu.phase === "service") {
-          if (cote === jeu.dernier) {
-            var r = 1 - jeu.dernier, sp = jeu.j[jeu.dernier];
-            var tz = r === 0 ? 0.4 + Math.random() * 0.5 : L - 0.4 - Math.random() * 0.5;
-            var tx = clamp(sp.vx * 0.12 + (Math.random() - 0.5) * 0.6, -0.6, 0.6);
-            viser(tx, tz, jeu.T * 1.1);
-            jeu.phase = "jeu"; jeu.rebonds = 0;
-            if (jeu.dernier === 0 && mode === "histoire") jeu.errIA = (Math.random() * 2 - 1) * NIV.err;
-          } else marquer(1 - jeu.dernier, "Service raté");
+          if (!jeu.sb) {
+            if (cote === jeu.dernier) jeu.sb = true;
+            else marquer(1 - jeu.dernier, "Service raté");
+          } else {
+            if (cote !== jeu.dernier) { jeu.phase = "jeu"; jeu.rebonds = 1; }
+            else marquer(1 - jeu.dernier, "Service raté");
+          }
         } else {
-          if (cote === jeu.dernier) marquer(1 - jeu.dernier, "Rebond du mauvais côté");
+          if (cote === jeu.dernier) marquer(1 - jeu.dernier, "Balle trop courte");
           else { jeu.rebonds++; if (jeu.rebonds >= 2) marquer(jeu.dernier, "Double rebond"); }
         }
       } else {
@@ -392,13 +434,14 @@
       return;
     }
 
-    // Frappe : seulement après exactement 1 rebond (pas de volée)
+    // Frappe : seulement après le rebond de son côté (pas de volée)
     if (jeu.phase === "jeu" && jeu.rebonds === 1) {
-      var rc = 1 - jeu.dernier, plan = rc === 0 ? ZME : ZOP;
-      var passe = rc === 0 ? (pz > plan && b.z <= plan) : (pz < plan && b.z >= plan);
-      if (passe) {
-        var pr = jeu.j[rc];
-        if (Math.abs(b.x - pr.x) < REACH && b.y > -0.05 && b.y < 0.95) frappe(rc);
+      var rc = 1 - jeu.dernier, pr = jeu.j[rc];
+      var versLui = rc === 0 ? b.vz < 0 : b.vz > 0;
+      if (versLui) {
+        var traverse = rc === 0 ? (pz > pr.z && b.z <= pr.z) : (pz < pr.z && b.z >= pr.z);
+        var contact = Math.abs(b.z - pr.z) < 0.08;
+        if ((traverse || contact) && Math.abs(b.x - pr.x) < REACH && b.y > -0.2 && b.y < 0.9) frappe(rc);
       }
     }
   }
@@ -407,10 +450,9 @@
   function r3(v) { return Math.round(v * 1000) / 1000; }
   function compacter() {
     return { t: "e", b: [r3(jeu.b.x), r3(jeu.b.y), r3(jeu.b.z)],
-      j: [[r3(jeu.j[0].x), r3(jeu.j[0].y)], [r3(jeu.j[1].x), r3(jeu.j[1].y)]],
-      sw: [r3(jeu.sw[0]), r3(jeu.sw[1])], s: [jeu.s[0], jeu.s[1]],
-      st: [jeu.sets[0], jeu.sets[1]], n: jeu.numSet, h: jeu.historique,
-      ph: jeu.phase, sv: jeu.serveur, w: jeu.w, m: jeu.raison };
+      j: [[r3(jeu.j[0].x), r3(jeu.j[0].z)], [r3(jeu.j[1].x), r3(jeu.j[1].z)]],
+      sw: [r3(jeu.sw[0]), r3(jeu.sw[1])], s: [jeu.s[0], jeu.s[1]], st: [jeu.sets[0], jeu.sets[1]],
+      n: jeu.setNum, h: jeu.histo, ph: jeu.phase, sv: jeu.serveur, w: jeu.w, m: jeu.raison };
   }
 
   // ---------- Dessin en perspective ----------
@@ -447,11 +489,11 @@
 
   function dessinerTable() {
     var a = proj(-HW, 0, 0), b = proj(HW, 0, 0), c = proj(HW, 0, L), d = proj(-HW, 0, L);
-    var a2 = proj(-HW, -0.05, 0), b2 = proj(HW, -0.05, 0);
+    var a2 = proj(-HW, -0.06, 0), b2 = proj(HW, -0.06, 0);
     quad(a, b, b2, a2, "#0f172a");
     quad(a, b, c, d, "#1d4ed8");
     ctx.strokeStyle = "rgba(255,255,255,.95)";
-    trait(a, b, 4); trait(b, c, 3); trait(c, d, 2); trait(d, a, 3);
+    trait(a, b, 5); trait(b, c, 3); trait(c, d, 2); trait(d, a, 3);
     trait(proj(0, 0, 0), proj(0, 0, L), 1.5);
   }
 
@@ -474,7 +516,7 @@
     }
     var p = V(bx, by, bz);
     if (!p) return;
-    var r = Math.max(3, 0.032 * p.s);
+    var r = Math.max(3.5, 0.032 * p.s);
     var gr = ctx.createRadialGradient(p.x - r * 0.3, p.y - r * 0.3, r * 0.1, p.x, p.y, r);
     gr.addColorStop(0, "#ffffff"); gr.addColorStop(1, "#fdba74");
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
@@ -482,7 +524,7 @@
 
   function dessinerRaquette(pt, couleur, angle) {
     if (!pt) return;
-    var r = 0.12 * pt.s;
+    var r = 0.1 * pt.s;
     ctx.save(); ctx.translate(pt.x, pt.y); ctx.rotate(angle);
     ctx.fillStyle = "#b45309"; ctx.fillRect(-r * 0.17, r * 0.8, r * 0.34, r * 1.1);
     ctx.fillStyle = "#78350f"; ctx.fillRect(-r * 0.17, r * 0.8, r * 0.34, r * 0.15);
@@ -493,57 +535,75 @@
   }
 
   var hudPrec = "", nomHautTxt = "Adversaire";
-  function dessiner(st, inverse, moi, xLocal) {
+  function dessiner(st, inverse, m, local) {
     inv = inverse;
-    var haut = 1 - moi, bas = moi;
-    var zHaut = haut === 0 ? ZME : ZOP, zBas = bas === 0 ? ZME : ZOP;
+    var haut = 1 - m;
     ctx.clearRect(0, 0, CW, CH);
     dessinerDecor();
     dessinerTable();
 
-    var ph = V(st.j[haut][0], st.j[haut][1], zHaut);
+    // Raquette adverse (au fond)
+    var ph = V(st.j[haut][0], RY, st.j[haut][1]);
     dessinerRaquette(ph, "#2563eb", (st.sw[haut] > 0 ? -0.6 : 0) + (ph ? (ph.x - CX) / CX * 0.3 : 0));
 
+    // Ma raquette (devant)
+    var mx = local ? local.x : st.j[m][0], mz = local ? local.z : st.j[m][1];
+    var pb = proj(mx, RY, mz);
+    function maRaquette() {
+      if (!pb) return;
+      var angle = (pb.x - CX) / CX * 0.5;
+      if (st.sw[m] > 0) angle += (pb.x < CX ? 0.7 : -0.7) * (st.sw[m] / 0.2);
+      dessinerRaquette(pb, "#dc2626", angle);
+    }
+
     var bzVue = inverse ? L - st.b[2] : st.b[2];
-    if (bzVue > NETZ) { dessinerBalle(st); dessinerFilet(); }
-    else { dessinerFilet(); dessinerBalle(st); }
+    if (bzVue > NETZ) { dessinerBalle(st); dessinerFilet(); maRaquette(); }
+    else {
+      dessinerFilet();
+      if (bzVue < mz) { maRaquette(); dessinerBalle(st); }
+      else { dessinerBalle(st); maRaquette(); }
+    }
 
-    var pb = (xLocal !== null && xLocal !== undefined) ? proj(xLocal, st.j[bas][1], ZME) : V(st.j[bas][0], st.j[bas][1], zBas);
-    var angle = pb ? (pb.x - CX) / CX * 0.6 : 0;
-    if (st.sw[bas] > 0) angle += (pb && pb.x < CX ? 0.7 : -0.7) * (st.sw[bas] / 0.22);
-    dessinerRaquette(pb, "#dc2626", angle);
-
-    var titre = "", sous = "";
-    if (st.ph === "attente") titre = st.sv === moi ? "Touche l'écran pour servir" : "Service de l'adversaire…";
-    if (st.ph === "point") { titre = st.w === moi ? "Point pour toi ! 🎉" : "Point pour l'adversaire"; sous = st.m; }
+    // Messages
+    var a = st.s[m], o = st.s[haut], titre = "", sous = "";
+    if (st.ph === "attente") {
+      titre = st.sv === m ? "Touche l'écran pour servir" : "Service de l'adversaire…";
+      if (a >= 10 && o >= 10) sous = a === o ? "Égalité" : (a > o ? "Avantage pour toi" : "Avantage adversaire");
+    }
+    if (st.ph === "point") { titre = st.w === m ? "Point pour toi ! 🎉" : "Point pour l'adversaire"; sous = st.m; }
+    if (st.ph === "set") { titre = st.w === m ? "Set gagné ! 🎉" : "Set perdu"; sous = "Sets : " + st.st[m] + " – " + st.st[haut]; }
     if (titre) {
       ctx.textAlign = "center"; ctx.fillStyle = "#ffffff";
-      ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 8;
-      ctx.font = "bold 26px -apple-system, system-ui, sans-serif"; ctx.fillText(titre, CX, 90);
-      if (sous) { ctx.font = "600 17px -apple-system, system-ui, sans-serif"; ctx.fillText(sous, CX, 120); }
+      ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowBlur = 8;
+      ctx.font = "bold 30px -apple-system, system-ui, sans-serif"; ctx.fillText(titre, CX, 60);
+      if (sous) { ctx.font = "600 22px -apple-system, system-ui, sans-serif"; ctx.fillText(sous, CX, 94); }
       ctx.shadowBlur = 0;
     }
 
-    var hud = nomHautTxt + (st.sv === haut ? " 🏓" : "") + "|" + st.s[haut] + " – " + st.s[bas] + "|" + (st.sv === bas ? "🏓 " : "") + "🔴 Toi" +
-      "|Set " + st.n + " · Sets : " + st.st[haut] + " – " + st.st[bas];
+    var hud = nomHautTxt + (st.sv === haut ? " 🏓" : "") + "|" + o + " – " + a + "|" + (st.sv === m ? "🏓 " : "") + "🔴 Toi|Set " + st.n + " · Sets : " + st.st[haut] + " – " + st.st[m];
     if (hud !== hudPrec) {
       hudPrec = hud;
       var parts = hud.split("|");
       $("nomHaut").textContent = parts[0]; $("scoreTexte").textContent = parts[1];
-      $("nomBas").textContent = parts[2]; $("setsTexte").textContent = parts[3];
+      $("nomBas").textContent = parts[2]; $("setInfo").textContent = parts[3];
     }
   }
 
-  // ---------- Contrôles ----------
-  function xDepuisEcran(clientX) {
+  // ---------- Contrôles : la raquette suit le doigt (un peu au-dessus pour rester visible) ----------
+  function versMonde(clientX, clientY) {
     var r = canvas.getBoundingClientRect();
     var sx = (clientX - r.left) / r.width * CW;
-    return clamp((sx - CX) * (ZME + CAMD) / F, -1.1, 1.1);
+    var sy = (clientY - r.top) / r.height * CH - 55;
+    var dy = sy - HY;
+    var z = dy > 5 ? (CAMH - RY) * F / dy - CAMD : ZMAX;
+    z = clamp(z, ZMIN, ZMAX);
+    return { x: clamp((sx - CX) * (z + CAMD) / F, -1.2, 1.2), z: z };
   }
   function surDoigt(ev, tap) {
     ev.preventDefault();
-    var x = xDepuisEcran(ev.clientX);
-    if (mode === "invite") moiXVue = x; else cibleMoi = x;
+    var w = versMonde(ev.clientX, ev.clientY);
+    if (mode === "invite") { moi.x = w.x; moi.z = w.z; }
+    else { cible.x = w.x; cible.z = w.z; }
     if (tap) demanderService();
   }
   canvas.addEventListener("pointerdown", function (e) { surDoigt(e, true); });
@@ -553,15 +613,12 @@
       if (etatRecu && etatRecu.ph === "attente" && etatRecu.sv === 1) envoyer({ t: "servir" });
     } else if (jeu && jeu.phase === "attente" && jeu.serveur === 0) servir(0);
   }
+  var CLES = { ArrowLeft: "g", ArrowRight: "d", ArrowUp: "h", ArrowDown: "b" };
   document.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowLeft") touches.g = true;
-    if (e.key === "ArrowRight") touches.d = true;
+    if (CLES[e.key]) { touches[CLES[e.key]] = true; if (!$("ecranJeu").classList.contains("cache")) e.preventDefault(); }
     if (e.key === " " && !$("ecranJeu").classList.contains("cache")) { e.preventDefault(); demanderService(); }
   });
-  document.addEventListener("keyup", function (e) {
-    if (e.key === "ArrowLeft") touches.g = false;
-    if (e.key === "ArrowRight") touches.d = false;
-  });
+  document.addEventListener("keyup", function (e) { if (CLES[e.key]) touches[CLES[e.key]] = false; });
 
   // ---------- Boucle (pas de temps fixe : même vitesse sur tous les écrans) ----------
   function demarrerBoucle() {
@@ -570,17 +627,18 @@
       if (dernierT === null) dernierT = t;
       var dt = Math.min(0.1, (t - dernierT) / 1000); dernierT = t;
       if (mode === "histoire" || mode === "hote") {
-        if (jeu) {
-          accu += dt;
-          while (accu >= DT && jeu) { pas(); accu -= DT; }
-          if (jeu) dessiner(compacter(), false, 0, null);
-          if (mode === "hote" && jeu && t - dernierEnvoi > 33) { dernierEnvoi = t; envoyer(compacter()); }
-        }
+        accu += dt;
+        var n = 0;
+        while (accu >= DT && jeu && n < 24) { pas(); accu -= DT; n++; }
+        if (jeu) dessiner(compacter(), false, 0, null);
+        if (mode === "hote" && jeu && t - dernierEnvoi > 33) { dernierEnvoi = t; envoyer(compacter()); }
       } else if (mode === "invite") {
-        if (touches.g) moiXVue = clamp(moiXVue - 2.2 * dt, -1.1, 1.1);
-        if (touches.d) moiXVue = clamp(moiXVue + 2.2 * dt, -1.1, 1.1);
-        if (etatRecu) dessiner(etatRecu, true, 1, moiXVue);
-        if (t - dernierEnvoi > 33) { dernierEnvoi = t; envoyer({ t: "r", x: r3(moiXVue) }); }
+        if (touches.g) moi.x = clamp(moi.x - 1.8 * dt, -1.2, 1.2);
+        if (touches.d) moi.x = clamp(moi.x + 1.8 * dt, -1.2, 1.2);
+        if (touches.h) moi.z = clamp(moi.z + 1.5 * dt, ZMIN, ZMAX);
+        if (touches.b) moi.z = clamp(moi.z - 1.5 * dt, ZMIN, ZMAX);
+        if (etatRecu) dessiner(etatRecu, true, 1, moi);
+        if (t - dernierEnvoi > 33) { dernierEnvoi = t; envoyer({ t: "r", x: r3(moi.x), z: r3(moi.z) }); }
       }
       boucle = requestAnimationFrame(tour);
     }
@@ -591,7 +649,7 @@
   // ---------- Mode histoire ----------
   function lancerHistoire(i) {
     mode = "histoire"; paysActuel = i; NIV = niveau(i);
-    jeu = nouveauJeu(NIV.T); cibleMoi = 0;
+    jeu = nouveauJeu(); cible = { x: 0, z: -0.3 };
     nomHautTxt = PAYS[i][1] + " " + PAYS[i][0]; hudPrec = "";
     $("fin").classList.add("cache");
     afficher("ecranJeu");
@@ -599,37 +657,38 @@
   }
 
   // ---------- Fin de match ----------
-  function detailSets(h, moi) {
-    return h.map(function (s) { return s[moi] + "-" + s[1 - moi]; }).join(", ");
-  }
   var finAffichee = false;
+  function texteSets(histo, m) {
+    return "Sets : " + histo.map(function (h) { return h[m] + "-" + h[1 - m]; }).join(", ");
+  }
   function finDeMatch() {
     var titre = $("finTitre"), texte = $("finTexte");
     $("btnSuivant").classList.add("cache");
     $("btnRejouer").classList.remove("cache");
     if (mode === "histoire") {
       var gagne = jeu.sets[0] > jeu.sets[1];
-      var det = " (sets : " + detailSets(jeu.historique, 0) + ")";
+      $("finSets").textContent = texteSets(jeu.histo, 0);
       if (gagne) {
         if (lireNiveau() <= paysActuel) ecrireNiveau(paysActuel + 1);
         if (paysActuel === PAYS.length - 1) {
           titre.textContent = "🏆 Champion du monde !";
-          texte.textContent = "Tu as battu les 43 pays. Incroyable !" + det;
+          texte.textContent = "Tu as battu les 43 pays. Incroyable !";
         } else {
           titre.textContent = "🎉 Victoire !";
-          texte.textContent = "Tu as battu " + PAYS[paysActuel][0] + " " + jeu.sets[0] + " sets à " + jeu.sets[1] + det;
+          texte.textContent = "Tu as battu " + PAYS[paysActuel][0] + " " + jeu.sets[0] + " sets à " + jeu.sets[1] + ".";
           $("btnSuivant").classList.remove("cache");
         }
       } else {
         titre.textContent = "😢 Défaite";
-        texte.textContent = PAYS[paysActuel][0] + " gagne " + jeu.sets[1] + " sets à " + jeu.sets[0] + det + ". Réessaie !";
+        texte.textContent = PAYS[paysActuel][0] + " gagne " + jeu.sets[1] + " sets à " + jeu.sets[0] + ". Réessaie !";
       }
     } else {
       var st = mode === "invite" ? etatRecu : compacter();
-      var moi = mode === "invite" ? 1 : 0;
-      var a = st.st[moi], b = st.st[1 - moi];
+      var m = mode === "invite" ? 1 : 0;
+      var a = st.st[m], b = st.st[1 - m];
       titre.textContent = a > b ? "🎉 Tu as gagné !" : "😢 Tu as perdu";
-      texte.textContent = a + " sets à " + b + " (sets : " + detailSets(st.h, moi) + ")";
+      texte.textContent = a + " sets à " + b;
+      $("finSets").textContent = texteSets(st.h, m);
       if (mode === "invite") $("btnRejouer").classList.add("cache");
     }
     $("fin").classList.remove("cache");
@@ -678,8 +737,9 @@
 
   $("btnCreer").addEventListener("click", function () {
     cacherErreur(); this.disabled = true;
-    $("infoHote").textContent = "Connexion…";
     $("zoneCode").classList.remove("cache");
+    $("texteCode").textContent = "-----";
+    $("infoHote").textContent = "Connexion…";
     chargerPeerJS(function () { creerHote(0); });
   });
 
@@ -689,7 +749,6 @@
     peer = new window.Peer(PREFIXE + codeActuel);
     peer.on("open", function () {
       $("texteCode").textContent = codeActuel;
-      $("zoneCode").classList.remove("cache");
       $("infoHote").textContent = "En attente de ton ami… Garde cette page ouverte.";
     });
     peer.on("connection", function (c) {
@@ -698,7 +757,10 @@
       c.on("open", function () { mode = "hote"; demarrerMatchEnLigne(); });
       c.on("data", function (msg) {
         if (!msg || !jeu) return;
-        if (msg.t === "r") jeu.j[1].tx = clamp(-msg.x, -1.1, 1.1);
+        if (msg.t === "r") {
+          jeu.j[1].tx = clamp(-msg.x, -1.2, 1.2);
+          jeu.j[1].tz = clamp(L - msg.z, L - ZMAX, L - ZMIN);
+        }
         if (msg.t === "servir") servir(1);
       });
       c.on("close", deconnexion);
@@ -711,7 +773,9 @@
   }
 
   function demarrerMatchEnLigne() {
-    jeu = nouveauJeu(0.6); cibleMoi = 0;
+    jeu = nouveauJeu();
+    jeu.j[1].z = jeu.j[1].tz = L + 0.3;
+    cible = { x: 0, z: -0.3 };
     nomHautTxt = "🔵 Ton ami"; hudPrec = "";
     $("fin").classList.add("cache");
     afficher("ecranJeu");
@@ -742,7 +806,7 @@
     peer.on("open", function () {
       connexion = peer.connect(PREFIXE + code, { serialization: "json" });
       connexion.on("open", function () {
-        mode = "invite"; moiXVue = 0; finAffichee = false;
+        mode = "invite"; moi = { x: 0, z: -0.3 }; finAffichee = false;
         nomHautTxt = "🔵 Ton ami"; hudPrec = "";
         $("fin").classList.add("cache");
         afficher("ecranJeu");
